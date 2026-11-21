@@ -70,5 +70,7 @@ class DatabaseSeeder extends Seeder
                 [...$user, 'gender' => 'male', 'is_active' => true, 'password' => Hash::make('123456')],
             );
         }
+
+        $this->call(PortalDemoSeeder::class);
     }
 }

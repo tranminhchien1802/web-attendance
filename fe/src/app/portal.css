@@ -58,37 +58,39 @@ button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button,a{
 }
 @media(max-width:480px){.plt-course-body h3{min-height:0}.plt-header{gap:12px}.plt-form-grid{column-gap:12px}.plt-table th{font-size:10px}}
 
-/* Large, comfortable reading scale requested for the portal. */
-.plt-main{font-size:17px;line-height:1.7}
-.plt-header-context,.plt-header-user small,.plt-term{font-size:15px}.plt-header-context strong,.plt-header-user strong{font-size:17px}.plt-brand-copy strong{font-size:16px}.plt-brand-copy>span{font-size:13px}
-.plt-navigation>a,.plt-signout{font-size:17px}.plt-navigation>a{height:52px}.plt-nav-indicator{height:48px}.plt-sidebar-label{font-size:12px;letter-spacing:.06em}.plt-collapse{font-size:14px}.plt-breadcrumb{font-size:15px}
+/* Portal typography: compact text with full-size form controls. */
+.plt-main{font-size:13px;line-height:1.7}
+.plt-header-context,.plt-header-user small,.plt-term{font-size:12px}.plt-header-context strong,.plt-header-user strong{font-size:13px}.plt-brand-copy strong{font-size:12px}.plt-brand-copy>span{font-size:12px}
+.plt-navigation>a,.plt-signout{font-size:13px}.plt-navigation>a{height:52px}.plt-nav-indicator{height:48px}.plt-sidebar-label{font-size:12px;letter-spacing:.06em}.plt-collapse{font-size:12px}.plt-breadcrumb{font-size:12px}
 .plt-workspace-note strong{font-size:12px}.plt-workspace-note p{font-size:11px}
-.plt-eyebrow{font-size:13px}.plt-panel-heading h2{font-size:22px}.plt-panel-heading a{font-size:16px}.plt-count-label{font-size:15px}
-.plt-page-heading h1{font-size:32px}.plt-page-heading p{font-size:17px}.plt-back-link{font-size:15px}.plt-hero h1{font-size:33px}.plt-hero p{font-size:17px}.plt-hero .plt-eyebrow{font-size:12px}.plt-hero{min-height:205px}.plt-hero-admin h1{font-size:30px}
-.plt-stat-title{font-size:17px}.plt-stat-value{font-size:35px}.plt-stat-note{font-size:15px}.plt-stat{padding:21px}.plt-stat-icon{padding:9px}.plt-stat-title{max-width:180px}
-.plt-button{font-size:17px;min-height:48px;padding:11px 16px}.plt-icon-button{width:44px;height:44px}.plt-pill{font-size:14px;white-space:normal}
-.plt-search{min-height:48px}.plt-search input,.plt-input,.plt-field input,.plt-field select,.plt-field textarea{font-size:17px;min-height:48px}.plt-field{font-size:16px;gap:9px}.plt-field small{font-size:14px}.plt-form-section>h3{font-size:17px}
-.plt-course-body{padding:21px}.plt-course-body h3{font-size:20px;min-height:60px}.plt-course-faculty{font-size:14px}.plt-course-meta{font-size:16px;line-height:1.7}.plt-course-link{font-size:17px}.plt-course-code{font-size:15px}.plt-course-type{font-size:13px}.plt-course-cover{height:145px}
-.plt-table{font-size:17px}.plt-table th{font-size:14px;padding:15px;letter-spacing:.02em}.plt-table td{font-size:17px;padding:18px 15px;line-height:1.65;overflow-wrap:anywhere}.plt-table strong{font-size:17px}.plt-table small{font-size:15px}.plt-table .plt-button{font-size:15px;min-height:42px;padding:8px 11px}.plt-table .plt-pill{font-size:13px;white-space:nowrap}
-.plt-pagination{font-size:15px}.plt-pagination .plt-button{font-size:15px;min-height:42px}.plt-chip{font-size:15px;padding:7px 10px}
-.plt-drawer{width:min(650px,100%)}.plt-drawer-heading h2{font-size:27px}.plt-drawer-heading p{font-size:16px}.plt-empty h3{font-size:20px}.plt-empty p{font-size:17px;max-width:430px}.plt-inline-error,.plt-toast>span:not(.plt-toast-time){font-size:16px}
-.plt-tabs>button{font-size:17px;padding:13px 9px}.plt-log-card h3{font-size:20px}.plt-log-detail p{font-size:17px;line-height:1.85}.plt-log-detail h4{font-size:15px}.plt-log-actions .plt-button{font-size:16px;min-height:44px}
-.plt-lesson{padding:17px}.plt-lesson h3{font-size:18px}.plt-lesson-time{font-size:16px}.plt-lesson-meta{font-size:15px}.plt-schedule-day>header{font-size:18px}.plt-schedule-day-empty{font-size:16px}
-.plt-qr-panel h2{font-size:26px}.plt-qr-panel p{font-size:17px}.plt-qr-token{font-size:19px}.plt-qr-timer{font-size:17px}.plt-status-buttons button{font-size:15px;min-height:43px;padding:8px 11px}.plt-grade-input{font-size:17px;min-height:44px}
-.plt-activity h3{font-size:17px}.plt-activity p{font-size:15px}.plt-profile-grid dt{font-size:15px}.plt-profile-grid dd{font-size:17px}.plt-info-strip{font-size:15px}.plt-footer{font-size:13px}
-.plt-main [class~="text-[9px]"]{font-size:13px}.plt-main [class~="text-[10px]"],.plt-drawer [class~="text-[10px]"]{font-size:15px}.plt-main [class~="text-[11px]"],.plt-drawer [class~="text-[11px]"]{font-size:16px}.plt-main .text-xs,.plt-drawer .text-xs{font-size:16px}.plt-main .text-sm,.plt-drawer .text-sm{font-size:17px}
-.plt-auth .auth-field input{font-size:18px;height:58px}.plt-auth .auth-field-label{font-size:16px}.plt-auth .auth-field input:not(:placeholder-shown)+.auth-field-label,.plt-auth .auth-field input:focus+.auth-field-label{font-size:14px}.plt-auth-title{font-size:30px!important}.plt-auth .plt-login-submit{font-size:18px!important;height:54px}.plt-demo-choices button{font-size:16px;padding:14px 10px}.plt-auth-form>div>p,.plt-auth-form [class~="text-[12px]"],.plt-auth-form [class~="text-[13px]"]{font-size:16px}
+.plt-eyebrow{font-size:12px}.plt-panel-heading h2{font-size:17px}.plt-panel-heading a{font-size:12px}.plt-count-label{font-size:12px}
+.plt-page-heading h1{font-size:23px}.plt-page-heading p{font-size:13px}.plt-back-link{font-size:12px}.plt-hero h1{font-size:24px}.plt-hero p{font-size:13px}.plt-hero .plt-eyebrow{font-size:12px}.plt-hero{min-height:205px}.plt-hero-admin h1{font-size:21px}
+.plt-stat-title{font-size:13px}.plt-stat-value{font-size:26px}.plt-stat-note{font-size:12px}.plt-stat{padding:21px}.plt-stat-icon{padding:9px}.plt-stat-title{max-width:180px}
+.plt-button{font-size:13px;min-height:48px;padding:11px 16px}.plt-icon-button{width:44px;height:44px}.plt-pill{font-size:12px;white-space:normal}
+.plt-search{min-height:48px}.plt-search input,.plt-input,.plt-field input,.plt-field select,.plt-field textarea{font-size:13px;min-height:48px}.plt-field{font-size:12px;gap:9px}.plt-field small{font-size:12px}.plt-form-section>h3{font-size:13px}
+.plt-course-body{padding:21px}.plt-course-body h3{font-size:15px;min-height:60px}.plt-course-faculty{font-size:12px}.plt-course-meta{font-size:12px;line-height:1.7}.plt-course-link{font-size:13px}.plt-course-code{font-size:12px}.plt-course-type{font-size:12px}.plt-course-cover{height:145px}
+.plt-table{font-size:13px}.plt-table th{font-size:12px;padding:15px;letter-spacing:.02em}.plt-table td{font-size:13px;padding:18px 15px;line-height:1.65;overflow-wrap:anywhere}.plt-table strong{font-size:13px}.plt-table small{font-size:12px}.plt-table .plt-button{font-size:12px;min-height:42px;padding:8px 11px}.plt-table .plt-pill{font-size:12px;white-space:nowrap}
+.plt-pagination{font-size:12px}.plt-pagination .plt-button{font-size:12px;min-height:42px}.plt-chip{font-size:12px;padding:7px 10px}
+.plt-drawer{width:min(650px,100%)}.plt-drawer-heading h2{font-size:20px}.plt-drawer-heading p{font-size:12px}.plt-empty h3{font-size:15px}.plt-empty p{font-size:13px;max-width:430px}.plt-inline-error,.plt-toast>span:not(.plt-toast-time){font-size:12px}
+.plt-tabs>button{font-size:13px;padding:13px 9px}.plt-log-card h3{font-size:15px}.plt-log-detail p{font-size:13px;line-height:1.85}.plt-log-detail h4{font-size:12px}.plt-log-actions .plt-button{font-size:12px;min-height:44px}
+.plt-lesson{padding:17px}.plt-lesson h3{font-size:14px}.plt-lesson-time{font-size:12px}.plt-lesson-meta{font-size:12px}.plt-schedule-day>header{font-size:14px}.plt-schedule-day-empty{font-size:12px}
+.plt-qr-panel h2{font-size:19px}.plt-qr-panel p{font-size:13px}.plt-qr-token{font-size:15px}.plt-qr-timer{font-size:13px}.plt-status-buttons button{font-size:12px;min-height:43px;padding:8px 11px}.plt-grade-input{font-size:13px;min-height:44px}
+.plt-activity h3{font-size:13px}.plt-activity p{font-size:12px}.plt-profile-grid dt{font-size:12px}.plt-profile-grid dd{font-size:13px}.plt-info-strip{font-size:12px}.plt-footer{font-size:12px}
+.plt-main [class~="text-[9px]"]{font-size:12px}.plt-main [class~="text-[10px]"],.plt-drawer [class~="text-[10px]"]{font-size:12px}.plt-main [class~="text-[11px]"],.plt-drawer [class~="text-[11px]"]{font-size:12px}.plt-main .text-xs,.plt-drawer .text-xs{font-size:12px}.plt-main .text-sm,.plt-drawer .text-sm{font-size:13px}
+.plt-main .text-lg{font-size:15px}.plt-main .text-2xl{font-size:20px}.plt-main .text-3xl{font-size:24px}
+.plt-auth .auth-field input{font-size:14px;height:58px}.plt-auth .auth-field-label{font-size:12px}.plt-auth .auth-field input:not(:placeholder-shown)+.auth-field-label,.plt-auth .auth-field input:focus+.auth-field-label{font-size:12px}.plt-auth-title{font-size:21px!important}.plt-auth .plt-login-submit{font-size:14px!important;height:54px}.plt-demo-choices button{font-size:12px;padding:14px 10px}.plt-auth-form>div>p,.plt-auth-form [class~="text-[12px]"],.plt-auth-form [class~="text-[13px]"]{font-size:12px}
 @media(min-width:1024px){.plt-shell:not(.plt-shell-compact){--sidebar-width:258px}}
 @media(max-width:1250px){.plt-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.plt-stat-icon{display:block}.plt-header-context{display:none}.plt-term{display:none}.plt-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){
- .plt-brand-copy strong{font-size:14px}.plt-brand-copy>span{font-size:11px}.plt-breadcrumb{font-size:14px}.plt-header{height:70px}
- .plt-hero{min-height:195px;padding:22px}.plt-hero h1{font-size:27px}.plt-hero p{font-size:17px;max-width:none}.plt-hero .plt-eyebrow{font-size:11px}.plt-hero-action .plt-button{font-size:16px;min-height:44px}
- .plt-stat{padding:18px 15px}.plt-stat-title{font-size:16px}.plt-stat-value{font-size:32px}.plt-stat-note{font-size:14px}.plt-stat-icon{display:none}
- .plt-panel-heading{flex-wrap:wrap;gap:13px}.plt-panel-heading h2{font-size:21px}.plt-panel-heading>a{font-size:15px}.plt-page-heading h1{font-size:29px}.plt-page-heading p{font-size:17px}
- .plt-button{font-size:16px;min-height:46px}.plt-toolbar>.plt-input{font-size:17px}.plt-tabs>button{font-size:16px;gap:6px;padding:13px 5px}.plt-tabs>button svg{width:17px;height:17px}
- .plt-course-body h3{font-size:20px;min-height:0}.plt-course-faculty{font-size:14px}.plt-course-meta{font-size:16px}.plt-course-link{font-size:17px}.plt-course-grid{grid-template-columns:1fr}
- .plt-account-card h3,.plt-mobile-roster strong{font-size:18px}.plt-account-card p,.plt-mobile-roster small{font-size:16px}.plt-account-card .plt-button{font-size:15px;min-height:43px}.plt-account-card header{flex-wrap:wrap}
- .plt-qr-panel h2{font-size:24px}.plt-qr-panel p{font-size:17px}.plt-status-buttons button{font-size:15px;min-height:44px}.plt-pagination{font-size:14px;flex-wrap:wrap}.plt-pagination .plt-button{font-size:15px}
- .plt-footer{font-size:12px;flex-wrap:wrap}.plt-lesson h3{font-size:18px}.plt-schedule-grid{grid-template-columns:1fr}.plt-profile-grid{grid-template-columns:1fr 1fr}.plt-form-grid{grid-template-columns:1fr}.plt-form-span{grid-column:auto}.plt-drawer-heading{padding:22px 20px}.plt-activity{gap:11px}
+ .plt-brand-copy strong{font-size:12px}.plt-brand-copy>span{font-size:11px}.plt-breadcrumb{font-size:12px}.plt-header{height:70px}
+ .plt-hero{min-height:195px;padding:22px}.plt-hero h1{font-size:20px}.plt-hero p{font-size:13px;max-width:none}.plt-hero .plt-eyebrow{font-size:11px}.plt-hero-action .plt-button{font-size:12px;min-height:44px}
+ .plt-stat{padding:18px 15px}.plt-stat-title{font-size:12px}.plt-stat-value{font-size:23px}.plt-stat-note{font-size:12px}.plt-stat-icon{display:none}
+ .plt-panel-heading{flex-wrap:wrap;gap:13px}.plt-panel-heading h2{font-size:16px}.plt-panel-heading>a{font-size:12px}.plt-page-heading h1{font-size:21px}.plt-page-heading p{font-size:13px}
+ .plt-button{font-size:12px;min-height:46px}
+ .plt-auth .auth-field input,.plt-search input,.plt-input,.plt-field input,.plt-field textarea,.plt-grade-input{font-size:16px}.plt-tabs>button{font-size:12px;gap:6px;padding:13px 5px}.plt-tabs>button svg{width:17px;height:17px}
+ .plt-course-body h3{font-size:15px;min-height:0}.plt-course-faculty{font-size:12px}.plt-course-meta{font-size:12px}.plt-course-link{font-size:13px}.plt-course-grid{grid-template-columns:1fr}
+ .plt-account-card h3,.plt-mobile-roster strong{font-size:14px}.plt-account-card p,.plt-mobile-roster small{font-size:12px}.plt-account-card .plt-button{font-size:12px;min-height:43px}.plt-account-card header{flex-wrap:wrap}
+ .plt-qr-panel h2{font-size:18px}.plt-qr-panel p{font-size:13px}.plt-status-buttons button{font-size:12px;min-height:44px}.plt-pagination{font-size:12px;flex-wrap:wrap}.plt-pagination .plt-button{font-size:12px}
+ .plt-footer{font-size:12px;flex-wrap:wrap}.plt-lesson h3{font-size:14px}.plt-schedule-grid{grid-template-columns:1fr}.plt-profile-grid{grid-template-columns:1fr 1fr}.plt-form-grid{grid-template-columns:1fr}.plt-form-span{grid-column:auto}.plt-drawer-heading{padding:22px 20px}.plt-activity{gap:11px}
 }
-@media(max-width:380px){.plt-stats{grid-template-columns:1fr}.plt-profile-grid{grid-template-columns:1fr}.plt-tabs>button{font-size:15px}.plt-tabs>button svg{display:none}}
+@media(max-width:380px){.plt-stats{grid-template-columns:1fr}.plt-profile-grid{grid-template-columns:1fr}.plt-tabs>button{font-size:12px}.plt-tabs>button svg{display:none}}

@@ -27,6 +27,9 @@ class User extends Authenticatable
         'faculty_id',
         'avatar',
         'is_active',
+        'faculty',
+        'department',
+        'major',
     ];
 
     protected $hidden = [

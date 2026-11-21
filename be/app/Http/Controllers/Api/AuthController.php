@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -13,7 +15,7 @@ class AuthController extends Controller
     /**
      * Xử lý Đăng nhập (UC-01)
      */
-    public function login(Request $request)
+    public function login(Request $request): JsonResponse
     {
         $request->validate([
             'account'  => 'required|string',
@@ -30,31 +32,42 @@ class AuthController extends Controller
 
         // 1. Kiểm tra tài khoản & mật khẩu Hash (HTTP 401)
         if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Email/Mã số hoặc mật khẩu không chính xác.'
-            ], 401);
+            return $this->invalidCredentials();
         }
 
-        // 2. Kiểm tra tài khoản bị vô hiệu hóa (HTTP 403)
-        if (!$user->is_active) {
+        return DB::transaction(function () use ($request, $user) {
+            // Giữ khóa đến khi tạo token để mật khẩu vừa bị cấp lại không sinh được phiên mới.
+            $account = User::query()->lockForUpdate()->find($user->getKey());
+            if (!$account || $account->password !== $user->password) {
+                return $this->invalidCredentials();
+            }
+
+            if (!$account->is_active) {
+                return response()->json([
+                    'status'  => 'error',
+                    'message' => 'Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ Admin.'
+                ], 403);
+            }
+
+            $account->load('faculty:id,faculty_code,name');
+            $token = $account->createToken('auth_token')->plainTextToken;
+
             return response()->json([
-                'status'  => 'error',
-                'message' => 'Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ Admin.'
-            ], 403);
-        }
+                'status'       => 'success',
+                'message'      => 'Đăng nhập thành công.',
+                'access_token' => $token,
+                'token_type'   => 'Bearer',
+                'user'         => (new UserResource($account))->resolve($request),
+            ], 200);
+        });
+    }
 
-        // 3. Nạp thêm thông tin Khoa (nếu có) & Sinh Sanctum Token (HTTP 200)
-        $user->load('faculty:id,faculty_code,name');
-        $token = $user->createToken('auth_token')->plainTextToken;
-
+    private function invalidCredentials(): JsonResponse
+    {
         return response()->json([
-            'status'       => 'success',
-            'message'      => 'Đăng nhập thành công.',
-            'access_token' => $token,
-            'token_type'   => 'Bearer',
-            'user'         => (new UserResource($user))->resolve($request),
-        ], 200);
+            'status'  => 'error',
+            'message' => 'Email/Mã số hoặc mật khẩu không chính xác.'
+        ], 401);
     }
 
     /**
@@ -83,7 +96,7 @@ class AuthController extends Controller
             'message' => 'Đăng xuất thành công.'
         ], 200);
     }
-    
+
     /**
      * Đổi mật khẩu cá nhân (FR-01)
      */

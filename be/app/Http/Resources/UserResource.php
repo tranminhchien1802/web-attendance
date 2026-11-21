@@ -18,6 +18,8 @@ class UserResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $faculty = $this->resource->relationLoaded('faculty') ? $this->resource->getRelation('faculty') : null;
+
         return [
             'id'          => (string) $this->id,
             'userCode'    => $this->user_code,
@@ -29,10 +31,10 @@ class UserResource extends JsonResource
             'avatar'      => $this->avatar,
             'isActive'    => (bool) $this->is_active,
             'facultyId'   => $this->faculty_id,
-            'facultyCode' => $this->faculty?->faculty_code,
-            'faculty'     => $this->faculty?->name,
-            'department'  => null,
-            'major'       => null,
+            'facultyCode' => $faculty?->faculty_code,
+            'faculty'     => $faculty?->name ?? $this->resource->getAttribute('faculty'),
+            'department'  => $this->department,
+            'major'       => $this->major,
         ];
     }
 }
