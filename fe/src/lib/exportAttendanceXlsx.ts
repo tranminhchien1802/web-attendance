@@ -94,6 +94,6 @@ export function exportRowsXlsx(filename: string, title: string, headings: string
   anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function exportAttendanceXlsx(className: string, classCode: string, date: string, students: AttendanceExportRow[]) {
-  const labels: Record<AttendanceStatus, string> = { present: "Có mặt", absent: "Vắng", excused: "Có phép" };
+  const labels: Record<AttendanceStatus, string> = { present: "Có mặt", absent: "Vắng", excused: "Có phép", late: "Đi muộn" };
   exportRowsXlsx("Diem-danh-" + classCode + "-" + date + ".xlsx", "ĐIỂM DANH · " + className, ["STT", "Mã sinh viên", "Họ và tên", "Email", "Trạng thái"], students.map((student, index) => [index + 1, student.studentId, student.fullName, student.email, student.status ? labels[student.status] : "Chưa điểm danh"]), "PLT SOLUTIONS | Lớp " + classCode + " | Ngày " + date);
 }

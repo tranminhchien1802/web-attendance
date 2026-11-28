@@ -12,22 +12,20 @@
 - Attendance controls with per-session period count, student search/status filters and unsaved-change warning.
 - QR duration selection, countdown, expiration/closed states, regenerate/revoke, copy code and duplicate check-in feedback.
 - Student attendance history, absence threshold configuration and absence summaries with Excel export.
-- Grade editing and export; dashboard results read the same browser data as the teacher tools.
+- Grade editing and export; student results and teacher tools read the same server data.
 - Temporary profile API failures show retry instead of erasing a valid session.
 - Login demo buttons are labelled as demo accounts rather than Google OAuth.
 
 ## Data boundaries
 
-Authentication and account CRUD use Laravel and MySQL. Courses and rosters are frontend demo data; journals, grades, QR sessions, attendance and warning settings are browser-local. These modules still need backend APIs for persistence and synchronization between devices. Camera scanning depends on native BarcodeDetector availability, browser permission and a secure origin; manual code entry remains available.
-
-Demo course teacher references now use userCode (for example GV-001), avoiding dependence on MySQL auto-increment IDs. This is demo association, not backend authorization.
+Authentication, accounts, courses, schedules, QR sessions, attendance, grades and journals use Laravel and MySQL. The demo seeder creates classes and lessons in the database. Teacher access follows class assignments, and student responses contain the signed-in student's own results. Camera scanning depends on native BarcodeDetector availability, browser permission and a secure origin; manual code entry remains available.
 
 ## Validation
 
 - Production build and ESLint checks.
 - Browser checks for three role logins, MySQL account create/edit/delete after reload, role/status filters and mobile account view.
 - Diary create/edit/reload and XLSX download.
-- Teacher class visibility, QR regeneration invalidating an old token, student check-in and duplicate prevention in one browser context.
+- Teacher class visibility, QR regeneration invalidating an old token, and student check-in across separate authenticated sessions.
 - Mobile overflow checks for accounts, schedules and attendance at 390px.
 
 ## Visual review

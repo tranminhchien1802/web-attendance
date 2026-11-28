@@ -31,12 +31,12 @@ export function AuthShell({ children, wide = false }: AuthShellProps) {
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.8)]" />
                 Nền tảng học tập và giảng dạy
               </span>
-              <h2 className="mt-5 text-4xl font-semibold leading-[1.12] tracking-tight text-white xl:text-[48px]">
+              <h2 className="mt-5 text-[28px] font-semibold leading-[1.15] tracking-tight text-white xl:text-[34px]">
                 Học tập vững vàng.
                 <br />
                 Giảng dạy hiệu quả.
               </h2>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-white/85">
+              <p className="mt-5 max-w-lg text-[13px] leading-6 text-white/85">
                 Theo dõi lịch học, lớp giảng dạy, điểm danh và kết quả học tập trên một cổng đào tạo thống nhất dành cho sinh viên và giảng viên.
               </p>
               <div className="mt-7 flex flex-wrap gap-2.5 text-xs font-medium text-white/90">
@@ -70,7 +70,7 @@ export function AuthShell({ children, wide = false }: AuthShellProps) {
                 <div className="auth-logo-float rounded-2xl bg-white p-3 shadow-[0_12px_35px_rgba(15,49,89,0.12)] ring-1 ring-slate-200/70">
                   <Image src="/images/logo.png" alt="Logo công ty" width={720} height={424} priority className="h-[82px] w-auto" />
                 </div>
-                <h1 className="mt-4 max-w-[390px] text-[15px] font-bold leading-6 tracking-[0.02em] text-[#0d3159]">{companyName}</h1>
+                <h1 className="mt-4 max-w-[390px] text-[13px] font-bold leading-5 tracking-[0.02em] text-[#0d3159]">{companyName}</h1>
                 <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#6b7a90]">Cổng thông tin đào tạo</p>
               </div>
 

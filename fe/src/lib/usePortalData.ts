@@ -1,6 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
-export function usePortalData() { const [revision, setRevision] = useState(0); useEffect(() => { const update = () => setRevision(old => old + 1); update(); window.addEventListener("plt:data", update); window.addEventListener("storage", update); return () => { window.removeEventListener("plt:data", update); window.removeEventListener("storage", update); }; }, []); return revision; }
+import { useEffect } from "react";
 export function useUnsavedChanges(dirty: boolean) {
   useEffect(() => {
     if (!dirty) return;

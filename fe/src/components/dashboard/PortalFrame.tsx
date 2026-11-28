@@ -11,9 +11,30 @@ import { homeForRole } from "@/components/RoleGate";
 export const roleLabels: Record<UserRole, string> = { admin: "Quản trị viên", teacher: "Giảng viên", student: "Sinh viên" };
 function items(role: UserRole) {
   const home = homeForRole[role];
-  if (role === "admin") return [{ label: "Tổng quan", icon: LayoutDashboard, href: home + "#overview" }, { label: "Tài khoản", icon: Users, href: home + "#accounts" }, { label: "Hồ sơ cá nhân", icon: UserRound, href: home + "#profile" }];
-  if (role === "teacher") return [{ label: "Tổng quan", icon: LayoutDashboard, href: home }, { label: "Lịch giảng dạy", icon: CalendarDays, href: "/teacher/schedule" }, { label: "Lớp phụ trách", icon: BookOpen, href: "/teacher/classes" }, { label: "Nhật ký & báo cáo", icon: FileText, href: "/teacher/tools" }, { label: "Hồ sơ cá nhân", icon: UserRound, href: home + "#profile" }];
-  return [{ label: "Tổng quan", icon: LayoutDashboard, href: home }, { label: "Lịch học", icon: CalendarDays, href: "/student/schedule" }, { label: "Điểm danh", icon: ClipboardCheck, href: "/student/attendance" }, { label: "Kết quả học tập", icon: Award, href: home + "#results" }, { label: "Học phí", icon: WalletCards, href: home + "#tuition" }, { label: "Hồ sơ cá nhân", icon: UserRound, href: home + "#profile" }];
+  if (role === "admin") return [
+    { label: "Tổng quan", icon: LayoutDashboard, href: home + "#overview" },
+    { label: "Tài khoản", icon: Users, href: home + "#accounts" },
+    { label: "Thông báo", icon: Bell, href: "/admin/announcements" },
+    { label: "Thời khóa biểu", icon: CalendarDays, href: "/admin/schedule" },
+    { label: "Hồ sơ cá nhân", icon: UserRound, href: home + "#profile" },
+  ];
+  if (role === "teacher") return [
+    { label: "Tổng quan", icon: LayoutDashboard, href: home },
+    { label: "Thông báo", icon: Bell, href: "/teacher/announcements" },
+    { label: "Lịch giảng dạy", icon: CalendarDays, href: "/teacher/schedule" },
+    { label: "Lớp phụ trách", icon: BookOpen, href: "/teacher/classes" },
+    { label: "Nhật ký & báo cáo", icon: FileText, href: "/teacher/tools" },
+    { label: "Hồ sơ cá nhân", icon: UserRound, href: home + "#profile" },
+  ];
+  return [
+    { label: "Tổng quan", icon: LayoutDashboard, href: home },
+    { label: "Thông báo", icon: Bell, href: "/student/announcements" },
+    { label: "Lịch học", icon: CalendarDays, href: "/student/schedule" },
+    { label: "Điểm danh", icon: ClipboardCheck, href: "/student/attendance" },
+    { label: "Kết quả học tập", icon: Award, href: home + "#results" },
+    { label: "Học phí", icon: WalletCards, href: home + "#tuition" },
+    { label: "Hồ sơ cá nhân", icon: UserRound, href: home + "#profile" },
+  ];
 }
 export function PortalFrame({ children, title, description, actions }: { children: ReactNode; title?: string; description?: string; actions?: ReactNode }) {
   const { user } = useSession();

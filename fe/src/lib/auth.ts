@@ -1,4 +1,5 @@
 import axiosClient from "./axiosClient";
+import { readSession, writeSession } from "./sessionStorage";
 
 export type UserRole = "student" | "teacher" | "admin";
 export type ManagedUserRole = Exclude<UserRole, "admin">;
@@ -53,9 +54,6 @@ type BackendUser = {
   major?: string | null;
 };
 
-const CURRENT_USER_KEY = "hcmute_current_user";
-const ACCESS_TOKEN_KEY = "access_token";
-
 function mapBackendUserToAppUser(beUser: BackendUser): AppUser {
   const userCode = beUser.userCode ?? beUser.user_code ?? "";
 
@@ -77,31 +75,7 @@ function mapBackendUserToAppUser(beUser: BackendUser): AppUser {
 }
 
 export function getCurrentUser(): AppUser | null {
-  if (typeof window === "undefined") return null;
-
-  const raw = window.localStorage.getItem(CURRENT_USER_KEY);
-  if (!raw) return null;
-
-  try {
-    return JSON.parse(raw) as AppUser;
-  } catch {
-    window.localStorage.removeItem(CURRENT_USER_KEY);
-    return null;
-  }
-}
-
-export function setCurrentUser(user: AppUser | null) {
-  if (typeof window === "undefined") return;
-
-  if (!user) {
-    window.localStorage.removeItem(CURRENT_USER_KEY);
-    window.localStorage.removeItem(ACCESS_TOKEN_KEY);
-    window.dispatchEvent(new Event("plt:session"));
-    return;
-  }
-
-  window.localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
-  window.dispatchEvent(new Event("plt:session"));
+  return readSession()?.user ?? null;
 }
 
 export async function loginWithCredentials(
@@ -116,58 +90,69 @@ export async function loginWithCredentials(
   const { access_token, user } = response.data;
   const appUser = mapBackendUserToAppUser(user);
 
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(ACCESS_TOKEN_KEY, access_token);
-  }
-  setCurrentUser(appUser);
+  writeSession({ token: access_token, user: appUser });
 
   return appUser;
 }
 
 export async function fetchMe(): Promise<AppUser | null> {
+  const session = readSession();
+  if (!session) return null;
   try {
-    const response = await axiosClient.get("/me");
+    const response = await axiosClient.get("/me", { headers: { Authorization: "Bearer " + session.token } });
+    if (readSession()?.token !== session.token) return getCurrentUser();
     const appUser = mapBackendUserToAppUser(response.data.user);
-    setCurrentUser(appUser);
+    writeSession({ token: session.token, user: appUser });
     return appUser;
   } catch (error) {
     if ((error as { response?: { status?: number } }).response?.status === 401) {
-      setCurrentUser(null);
-      return null;
+      return getCurrentUser();
     }
     throw error;
   }
 }
 
 export async function fetchUsers(): Promise<AppUser[]> {
-  const response = await axiosClient.get("/users");
-  return (response.data as BackendUser[]).map(mapBackendUserToAppUser);
+  const response = await axiosClient.get<{ data: BackendUser[] }>("/admin/users");
+  return response.data.data.map(mapBackendUserToAppUser);
+}
+
+function managedUserBody(payload: ManagedUserPayload) {
+  const { userCode, fullName, role, isActive, ...rest } = payload;
+  return {
+    ...rest,
+    user_code: userCode,
+    name: fullName,
+    role: role === "teacher" ? "lecturer" : role,
+    is_active: isActive,
+  };
 }
 
 export async function createManagedUser(payload: ManagedUserPayload): Promise<AppUser> {
-  const response = await axiosClient.post("/users", payload);
-  return mapBackendUserToAppUser(response.data);
+  const response = await axiosClient.post<{ data: BackendUser }>("/admin/users", managedUserBody(payload));
+  return mapBackendUserToAppUser(response.data.data);
 }
 
 export async function updateManagedUser(
   userId: string,
-  payload: Partial<ManagedUserPayload>
+  payload: ManagedUserPayload
 ): Promise<AppUser> {
-  const response = await axiosClient.patch(`/users/${userId}`, payload);
-  return mapBackendUserToAppUser(response.data);
+  const response = await axiosClient.put<{ data: BackendUser }>("/admin/users/" + encodeURIComponent(userId), managedUserBody(payload));
+  return mapBackendUserToAppUser(response.data.data);
 }
 
 export async function deleteManagedUser(userId: string): Promise<void> {
-  await axiosClient.delete(`/users/${userId}`);
+  await axiosClient.delete("/admin/users/" + encodeURIComponent(userId));
+}
+
+export async function resetManagedUserPassword(userId: string): Promise<string> {
+  const response = await axiosClient.post<{ password: string }>("/admin/users/" + encodeURIComponent(userId) + "/reset-password");
+  return response.data.password;
 }
 
 export async function logoutUser() {
-  const token =
-    typeof window !== "undefined"
-      ? window.localStorage.getItem(ACCESS_TOKEN_KEY)
-      : null;
-
-  setCurrentUser(null);
+  const token = readSession()?.token;
+  writeSession(null);
 
   if (token) {
     try {
@@ -185,10 +170,7 @@ export async function logoutUser() {
 }
 
 export function isAuthenticated(): boolean {
-  if (typeof window === "undefined") return false;
-  return Boolean(
-    getCurrentUser() && window.localStorage.getItem(ACCESS_TOKEN_KEY)
-  );
+  return Boolean(readSession());
 }
 
 export function registerUser(_payload: {
