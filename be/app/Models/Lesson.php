@@ -36,4 +36,21 @@ class Lesson extends Model
     {
         return $this->belongsTo(User::class, 'actual_lecturer_id');
     }
+
+    public function journal()
+    {
+        return $this->hasOne(TeachingJournal::class, 'lesson_id');
+    }
+    
+    public function attendanceSession()
+    {
+        return $this->hasOne(AttendanceSession::class, 'lesson_id');
+    }
+
+    public function attendanceLogs()
+    {
+        return $this->hasMany(AttendanceLog::class, 'lesson_id');
+    }
+    
+
 }

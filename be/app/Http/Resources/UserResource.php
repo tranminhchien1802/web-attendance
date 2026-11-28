@@ -31,7 +31,9 @@ class UserResource extends JsonResource
             'facultyId'   => $this->faculty_id,
             'facultyCode' => $this->faculty?->faculty_code,
             'faculty'     => $this->faculty?->name,
-            'department'  => null,
+            'departmentId'   => $this->department_id,
+            'departmentCode' => $this->department?->department_code,
+            'department'     => $this->department?->name,
             'major'       => null,
         ];
     }

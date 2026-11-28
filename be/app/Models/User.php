@@ -46,4 +46,20 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Faculty::class, 'faculty_id');
     }
+    
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    public function enrolledClasses()
+    {
+        return $this->belongsToMany(CourseClass::class, 'class_students', 'student_id', 'class_id')
+            ->withPivot('joined_at');
+    }
+
+    public function teachingClasses()
+    {
+        return $this->hasMany(CourseClass::class, 'lecturer_id');
+    }
 }

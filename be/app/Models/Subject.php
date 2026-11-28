@@ -30,4 +30,8 @@ class Subject extends Model
     {
         return $this->hasMany(CourseClass::class, 'subject_id');
     }
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
 }

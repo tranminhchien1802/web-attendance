@@ -45,7 +45,10 @@ class AuthController extends Controller
         }
 
         // 3. Nạp thêm thông tin Khoa (nếu có) & Sinh Sanctum Token (HTTP 200)
-        $user->load('faculty:id,faculty_code,name');
+        $user->load([
+            'faculty:id,faculty_code,name',
+            'department:id,department_code,name',
+        ]);
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
@@ -62,8 +65,10 @@ class AuthController extends Controller
      */
     public function me(Request $request)
     {
-        $user = $request->user()->load('faculty:id,faculty_code,name');
-
+        $user = $request->user()->load([
+            'faculty:id,faculty_code,name',
+            'department:id,department_code,name',
+        ]);
         return response()->json([
             'status' => 'success',
             'user'   => (new UserResource($user))->resolve($request),
