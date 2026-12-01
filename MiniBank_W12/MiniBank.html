@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniBank</title>
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--ink:#1d2b29;--muted:#5d6d6a;--line:#d7e1df;--pri:#1f7a6d;--pri2:#176357;--pri-soft:#e2f0ed;
+--err:#b42318;--err-soft:#fdeceb;--ok:#1d7a3b;--ok-soft:#e6f4ea;--test:#fff5d6;--test-line:#e8cf7d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Arial,Helvetica,sans-serif;font-size:15px;color:var(--ink);background:var(--bg);line-height:1.45;padding-bottom:110px}
+a{color:var(--pri)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.hwrap{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:19px;color:var(--ink);text-decoration:none}
+.logo span{background:var(--pri);color:#fff;border-radius:8px;padding:3px 7px;font-size:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav a{text-decoration:none;color:var(--ink);padding:6px 10px;border-radius:6px}
+nav a.on{background:var(--pri-soft);color:var(--pri2);font-weight:bold}
+.who{color:var(--muted);font-size:14px;display:flex;gap:10px;align-items:center}
+main{max-width:960px;margin:0 auto;padding:20px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px}
+.narrow{max-width:440px;margin-left:auto;margin-right:auto}
+h1{font-size:22px;margin:0 0 14px}
+h2{font-size:17px;margin:0 0 10px}
+label{display:block;font-weight:bold;font-size:14px;margin:12px 0 4px}
+input[type=text],input[type=password],input:not([type]),select{width:100%;padding:9px 10px;border:1px solid #b9c7c4;border-radius:6px;font:inherit;background:#fff;color:var(--ink)}
+input[readonly]{background:#f1f4f3}
+input:focus,select:focus{outline:2px solid var(--pri);outline-offset:0}
+.chk{display:flex;gap:8px;align-items:center;font-weight:normal;margin-top:14px}
+.err{color:var(--err);font-size:14px;margin-top:4px;min-height:0}
+.err:empty{display:none}
+.msg{padding:10px 12px;border-radius:6px;margin-bottom:14px}
+.msg.ok{background:var(--ok-soft);color:var(--ok)}
+.msg.bad{background:var(--err-soft);color:var(--err)}
+.btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{border:1px solid var(--pri);background:#fff;color:var(--pri2);padding:9px 18px;border-radius:6px;font:inherit;font-weight:bold;cursor:pointer}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri2)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:4px 10px;font-size:13px}
+.linkbtn{background:none;border:0;color:var(--pri);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:bold}
+td.n,th.n{text-align:right;white-space:nowrap}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 14px}
+.kv div:nth-child(odd){color:var(--muted)}
+.limit{background:var(--pri-soft);border-radius:6px;padding:8px 12px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:14px}
+.big{font-size:22px;font-weight:bold}
+.st-Completed{color:var(--ok)}.st-Failed{color:var(--err)}.st-Cancelled{color:var(--muted)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>div{flex:1;min-width:150px}
+.dwrap{display:flex;gap:6px;position:relative}
+.dwrap input[type=date]{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0;padding:0}
+.cal{border:1px solid #b9c7c4;background:#fff;border-radius:6px;padding:0 10px;cursor:pointer}
+.otp{font-size:20px;letter-spacing:4px;max-width:200px}
+.count{font-size:28px;font-weight:bold;color:var(--pri2)}
+#toolbar{position:fixed;left:0;right:0;bottom:0;background:var(--test);border-top:2px dashed var(--test-line);font-size:13px;z-index:20}
+#toolbar .tb{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#toolbar b{color:#7a5b00}
+#toolbar .btn{padding:4px 10px;font-size:13px;border-color:#b9973c;color:#6b5000}
+.ov{position:fixed;inset:0;background:rgba(20,30,28,.35);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.ov .card{max-width:720px;width:100%;max-height:80vh;overflow:auto;margin:0}
+.inbox-item{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px}
+.inbox-item .meta{color:var(--muted);font-size:12px}
+.pick{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:6px;cursor:pointer;font:inherit}
+.pick:hover{border-color:var(--pri)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+@media (max-width:600px){.hwrap{gap:8px;padding:8px 16px}nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}nav a{white-space:nowrap}.who{margin-left:auto;font-size:13px}#toolbar{position:static}body{padding-bottom:0}.tw table.wide{min-width:640px}.kv{grid-template-columns:1fr}.kv div:nth-child(odd){margin-top:6px}.card{padding:14px}h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div class="hwrap"><a class="logo" href="#/accounts"><span>MB</span>MiniBank</a><nav id="nav"></nav><div class="who" id="who"></div></div></header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<div id="toolbar"></div>
+<div id="ovl"></div>
+<noscript>MiniBank needs JavaScript.</noscript>
+<script>
+"use strict";
+/* =====================================================================
+   MiniBank 1.0, reference build. Implements MiniBank SRS v1.0.
+   NFR-07: business parameters are kept in CONFIG.
+   ===================================================================== */
+const BUILD = "reference build";
+const CONFIG = {
+  dailyLimit: 50000000,          // REQ-05 (also the maximum amount of one transfer, REQ-07)
+  feeTiers: [                    // REQ-06, interbank only
+    { below: 10000000, fee: 2000 },
+    { below: 50000000, fee: 5000 },
+    { below: Infinity, fee: 10000 },
+  ],
+  otpSeconds: 120,               // REQ-10
+  otpMaxTries: 3,                // REQ-10
+  passwordMaxFails: 3,           // REQ-02
+  maxReceivers: 20,              // REQ-12
+  sessionMinutes: 5,             // REQ-01
+  napasTimeoutSeconds: 5,        // REQ-10 (30 s in production, 5 s in the test environment)
+  napasDelayMs: 700,
+  testOtp: "123456",
+  banks: ["MiniBank", "Vietcombank", "Techcombank", "ACB", "BIDV"],
+};
+const STORE_KEY = "minibank.v1";
+const TZ = 7 * 3600e3, DAY = 86400e3;
+
+const MSG = {
+  E001: "Incorrect username or password.",
+  E002: "Your account is locked. Please contact MiniBank to unlock it.",
+  E003: "Your session has expired. Please log in again.",
+  E011: "Password must be 8 to 32 characters with at least one uppercase letter, one lowercase letter and one digit, and no spaces.",
+  E012: "Current password is incorrect.",
+  E013: "Passwords do not match.",
+  E014: "New password must be different from the current password.",
+  E101: "Please enter a valid amount.",
+  E102: "Amount exceeds the daily limit.",
+  E103: "Insufficient balance.",
+  E104: "Receiver account not found.",
+  E105: "Receiver account must be different from the source account.",
+  E106: "Content can have up to 100 characters: letters without accents, digits, spaces and . , - /",
+  E107: "Incorrect OTP. You have {n} attempt(s) left.",
+  E108: "OTP has expired. The transfer has failed.",
+  E109: "Incorrect OTP 3 times. The transfer has failed.",
+  E110: "The receiving bank did not respond. The transfer has failed.",
+  E111: "Receiver account is closed.",
+  E112: "We could not send the OTP. Please try again.",
+  E113: "Please enter a valid receiver account number.",
+  E201: "You can save up to 20 receivers.",
+  E202: "This receiver is already saved.",
+  E203: "Nickname can have up to 30 characters.",
+  E301: "'From' date must be on or before 'To' date.",
+  E302: "Dates cannot be in the future.",
+  E303: "The period cannot be longer than 90 days.",
+  E304: "Please enter a valid date (dd/mm/yyyy).",
+  E401: "Full name must be 2 to 50 characters (letters and spaces only).",
+  E402: "You must be at least 15 years old.",
+  E403: "VIP accounts are only for customers aged 18 or older.",
+  E404: "ID number must have exactly 12 digits.",
+  E405: "This ID number is already registered.",
+  E406: "Phone number must have 10 digits and start with 0.",
+  E407: "Please enter a valid email address.",
+  E408: "Username must be 6 to 20 letters or digits and start with a letter.",
+  E409: "This username is already taken.",
+  E410: "Identity verification (eKYC) failed.",
+};
+const msg = (c, n) => c + ": " + MSG[c].replace("{n}", n);
+
+/* ---------------------------------------------------------- utilities */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => Math.round(n).toLocaleString("en-US");
+const vnd = (n) => money(n) + " VND";
+const noAccents = (s) => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+const upperName = (s) => noAccents(s).toUpperCase().replace(/\s+/g, " ").trim();
+const last4 = (acc) => "******" + String(acc).slice(-4);
+const pad = (n, w = 2) => String(n).padStart(w, "0");
+
+const SHA_K = (() => { const k = []; let n = 2; while (k.length < 64) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) k.push(Math.floor((Math.cbrt(n) % 1) * 4294967296) >>> 0); n++; } return k; })();
+const SHA_H = (() => { const k = []; let n = 2; while (k.length < 8) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) k.push(Math.floor((Math.sqrt(n) % 1) * 4294967296) >>> 0); n++; } return k; })();
+function sha256(str) {
+  const rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  const bytes = new TextEncoder().encode(str), l = bytes.length;
+  const len = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(len);
+  m.set(bytes); m[l] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(len - 4, (l * 8) >>> 0); dv.setUint32(len - 8, Math.floor((l * 8) / 4294967296));
+  let H = SHA_H.slice(); const w = new Uint32Array(64);
+  for (let i = 0; i < len; i += 64) {
+    for (let t = 0; t < 16; t++) w[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const a = w[t - 15], b = w[t - 2];
+      w[t] = (w[t - 16] + (rotr(a, 7) ^ rotr(a, 18) ^ (a >>> 3)) + w[t - 7] + (rotr(b, 17) ^ rotr(b, 19) ^ (b >>> 10))) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const t1 = (h + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + SHA_K[t] + w[t]) >>> 0;
+      const t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H = [a, b, c, d, e, f, g, h].map((x, j) => (x + H[j]) >>> 0);
+  }
+  return H.map((x) => x.toString(16).padStart(8, "0")).join("");
+}
+const hashPw = (user, pw) => sha256("minibank:" + user.toLowerCase() + ":" + pw);
+
+/* ---------------------------------------------------------- time (Vietnam, UTC+7) */
+function parts(t) { const d = new Date(t + TZ); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), s: d.getUTCSeconds() }; }
+const vnMidnight = (y, m, d) => Date.UTC(y, m - 1, d) - TZ;
+function dayStart(t) { const p = parts(t); return vnMidnight(p.y, p.m, p.d); }
+function fmtDate(t) { const p = parts(t); return pad(p.d) + "/" + pad(p.m) + "/" + p.y; }
+function fmtDT(t) { const p = parts(t); return fmtDate(t) + " " + pad(p.h) + ":" + pad(p.mi); }
+function fmtDTs(t) { const p = parts(t); return fmtDT(t) + ":" + pad(p.s); }
+function ymd(t) { const p = parts(t); return "" + p.y + pad(p.m) + pad(p.d); }
+function yymmdd(t) { const p = parts(t); return pad(p.y % 100) + pad(p.m) + pad(p.d); }
+function parseDate(s) { // dd/mm/yyyy, returns VN midnight or null
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(s).trim()); if (!m) return null;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || y < 1900) return null;
+  const t = vnMidnight(y, mo, d); const p = parts(t);
+  return p.d === d && p.m === mo && p.y === y ? t : null;
+}
+
+/* ---------------------------------------------------------- store */
+let S = null;
+function load() { try { S = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { S = null; } if (!S || S.version !== 1) { S = seed(Date.now()); save(); } return S; }
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+function tx(fn) { load(); const r = fn(S); save(); return r; }
+const now = () => Date.now() + ((S && S.clockOffset) || 0);
+function nextTxId(st, t) { st.seq = (st.seq || 0) + 1; return "FT" + yymmdd(t) + pad(st.seq, 6); }
+
+/* ---------------------------------------------------------- seed data (Appendix B) */
+function seed(realNow) {
+  const st = { version: 1, clockOffset: 0, smsOn: true, seq: 0, eseq: 0, customers: [], accounts: [], txs: [], entries: [], receivers: {}, inbox: [], sessions: {} };
+  const t0 = realNow, today = dayStart(t0);
+  const C = (id, name, username, pw, status, notify, lang, idn, phone, dob) => st.customers.push({ id, role: "customer", name, username, pw: hashPw(username, pw), status, fails: 0, notify, lang, idNumber: idn, phone, email: username + "@minibank.test", dob });
+  C("C01", "Nguyễn Văn An", "customer01", "MiniBank01", "Active", "Email", "Vietnamese", "079090000001", "0901000001", "12/05/1990");
+  C("C02", "Trần Thị Bình", "customer02", "MiniBank02", "Active", "SMS", "English", "079090000002", "0901000002", "03/09/1985");
+  C("C03", "Lê Minh Châu", "customer03", "MiniBank03", "Active", "None", "Vietnamese", "079090000003", "0901000003", "21/11/2001");
+  C("C04", "Phạm Thu Dung", "customer04", "MiniBank04", "Active", "Email", "English", "079090000004", "0901000004", "07/02/1978");
+  C("C05", "Hoàng Văn Em", "customer05", "MiniBank05", "Locked", "Email", "Vietnamese", "079090000005", "0901000005", "30/06/1995");
+  C("C06", "Đặng Thị Giang", "customer06", "MiniBank06", "Active", "SMS", "Vietnamese", "079090000006", "0901000006", "15/01/1988");
+  st.customers.push({ id: "A01", role: "admin", name: "MiniBank Admin", username: "admin", pw: hashPw("admin", "AdminBank01"), status: "Active", fails: 0 });
+  const A = (number, owner, type, status, balance) => st.accounts.push({ number, owner, type, status, balance, initial: balance });
+  A("1000000001", "C01", "Standard", "Active", 10000000);
+  A("0123456789", "C02", "VIP", "Active", 100000000);
+  A("1000000002", "C02", "Business", "Active", 500000000);
+  A("1000000003", "C03", "Standard", "Active", 1000000);
+  A("1000000009", "C03", "Standard", "Closed", 0);
+  A("1000000004", "C04", "VIP", "Active", 80000000);
+  A("1000000005", "C05", "Standard", "Active", 5000000);
+  A("1000000006", "C06", "VIP", "Active", 30000000);
+  const acc = (n) => st.accounts.find((a) => a.number === n);
+
+  // C01 history: about 40 statement lines over the last 120 days, ending at the current balance.
+  const outs = [[118, 1200000, 1], [113, 850000, 2], [110, 3500000, 3], [104, 12000000, 1], [99, 450000, 4], [95, 2000000, 2],
+    [87, 700000, 3], [81, 1500000, 1], [76, 5000000, 4], [70, 980000, 2], [64, 15000000, 1], [57, 300000, 3],
+    [50, 2500000, 4], [43, 640000, 2], [36, 1100000, 1], [27, 4200000, 3], [15, 760000, 4], [4, 1800000, 2]];
+  const ext = [null, ["Vietcombank", "0071001234567"], ["Techcombank", "19033334444016"], ["ACB", "12345678"], ["BIDV", "31410001234567"]];
+  const salaries = [119, 89, 59, 29];
+  const ev = [];
+  outs.forEach(([k, amt, e]) => ev.push({ t: today - k * DAY + (9 * 3600 + 15 * 60 + k * 7) * 1000, kind: "out", amt, bank: ext[e][0], to: ext[e][1] }));
+  salaries.forEach((k) => ev.push({ t: today - k * DAY + 8 * 3600e3, kind: "in", amt: 8000000 }));
+  ev.sort((a, b) => a.t - b.t);
+  const a1 = acc("1000000001");
+  let totalIn = 0, totalOut = 0;
+  ev.forEach((x) => { if (x.kind === "in") totalIn += x.amt; else totalOut += x.amt + feeFor(x.bank, x.amt); });
+  a1.initial = a1.balance - totalIn + totalOut;
+  let bal = a1.initial;
+  ev.forEach((x) => {
+    const id = nextTxId(st, x.t);
+    if (x.kind === "in") {
+      bal += x.amt; addEntry(st, "1000000001", x.t, id, "Transfer from ABC COMPANY: SALARY", 0, x.amt, bal);
+    } else {
+      const fee = feeFor(x.bank, x.amt), name = napasLookup(x.bank, x.to);
+      const content = "NGUYEN VAN AN transfer";
+      st.txs.push({ id, fromCust: "C01", fromAcc: "1000000001", bank: x.bank, toAcc: x.to, toName: name, amount: x.amt, fee, content, status: "Completed", createdAt: x.t, doneAt: x.t, sid: null });
+      bal -= x.amt; addEntry(st, "1000000001", x.t, id, "Transfer to " + name + ": " + content, x.amt, 0, bal);
+      bal -= fee; addEntry(st, "1000000001", x.t, id, "Transfer fee", fee, 0, bal);
+    }
+  });
+  // C04: 45,000,000 completed today at 00:00:01 to 0123456789
+  { const t = today + 1000, id = nextTxId(st, t), a4 = acc("1000000004"), a2 = acc("0123456789");
+    a4.initial = a4.balance + 45000000; a2.initial = a2.balance - 45000000;
+    st.txs.push({ id, fromCust: "C04", fromAcc: "1000000004", bank: "MiniBank", toAcc: "0123456789", toName: "TRAN THI BINH", amount: 45000000, fee: 0, content: "PHAM THU DUNG transfer", status: "Completed", createdAt: t, doneAt: t, sid: null });
+    addEntry(st, "1000000004", t, id, "Transfer to TRAN THI BINH: PHAM THU DUNG transfer", 45000000, 0, a4.balance);
+    addEntry(st, "0123456789", t, id, "Transfer from PHAM THU DUNG: PHAM THU DUNG transfer", 0, 45000000, a2.balance);
+  }
+  // C06: 19 saved receivers
+  st.receivers.C06 = [];
+  for (let i = 1; i <= 19; i++) { const n = "888" + pad(i, 6); st.receivers.C06.push({ bank: "ACB", acc: n, name: "RECEIVER " + n.slice(-6), nickname: "", addedAt: t0 - (20 - i) * 60000 }); }
+  return st;
+}
+function addEntry(st, acc, t, txId, desc, debit, credit, balanceAfter) { st.eseq = (st.eseq || 0) + 1; st.entries.push({ acc, t, txId, desc, debit, credit, bal: balanceAfter, n: st.eseq }); }
+
+/* ---------------------------------------------------------- external system stubs (section 5) */
+const NAPAS = { "Vietcombank:0071001234567": "NGUYEN THI MAI", "Techcombank:19033334444016": "LE VAN HUNG", "ACB:12345678": "PHAM MINH TUAN", "BIDV:31410001234567": "TRAN QUOC BAO", "BIDV:999999999": "LE THI HOA" };
+function napasLookup(bank, acc) {
+  if (NAPAS[bank + ":" + acc]) return NAPAS[bank + ":" + acc];
+  if (bank === "ACB" && /^888\d{6}$/.test(acc) && acc !== "888000000") return "RECEIVER " + acc.slice(-6);
+  return null;
+}
+const napasNoResponse = (bank, acc) => bank === "BIDV" && acc === "999999999";
+const ekycOk = (idn) => idn !== "001099999999";
+
+function sendNotice(st, cust, channel, text) {
+  if (!channel || channel === "None") return;
+  st.inbox.push({ t: now(), channel, to: channel === "SMS" ? cust.phone : cust.email, text });
+}
+const T = {
+  otp: (vi) => vi ? "MiniBank: Ma OTP cua Quy khach la " + CONFIG.testOtp + ", co hieu luc trong " + CONFIG.otpSeconds + " giay. Khong chia se ma nay cho bat ky ai."
+                  : "MiniBank: Your OTP is " + CONFIG.testOtp + ". It is valid for " + CONFIG.otpSeconds + " seconds. Never share it with anyone.",
+  locked: (vi) => vi ? "Tài khoản MiniBank của Quý khách đã bị khóa do nhập sai mật khẩu 3 lần liên tiếp. Vui lòng liên hệ MiniBank để mở khóa."
+                     : "Your MiniBank account has been locked after 3 incorrect password attempts. Please contact MiniBank to unlock it.",
+  unlocked: (vi) => vi ? "Tài khoản MiniBank của Quý khách đã được mở khóa. Quý khách có thể đăng nhập lại." : "Your MiniBank account has been unlocked. You can log in again.",
+  pwChanged: (vi) => vi ? "Mật khẩu MiniBank của Quý khách vừa được thay đổi. Nếu không phải Quý khách thực hiện, vui lòng liên hệ MiniBank ngay." : "Your MiniBank password has just been changed. If you did not do this, please contact MiniBank immediately.",
+  sent: (vi, x, bal, sms) => vi ? (sms ? "MiniBank: TK " + last4(x.fromAcc) + " -" + money(x.amount) + " VND (phi " + money(x.fee) + " VND) den " + x.toName + ". Ma GD " + x.id + ". So du " + money(bal) + " VND."
+                                       : "Tài khoản " + last4(x.fromAcc) + " đã chuyển " + vnd(x.amount) + " (phí " + vnd(x.fee) + ") đến " + x.toName + ". Mã giao dịch " + x.id + ". Số dư: " + vnd(bal) + ".")
+                                  : "MiniBank: You transferred " + vnd(x.amount) + " (fee " + vnd(x.fee) + ") from account " + last4(x.fromAcc) + " to " + x.toName + ". Transaction ID " + x.id + ". Balance: " + vnd(bal) + ".",
+  recv: (vi, x, sender, bal, sms) => vi ? (sms ? "MiniBank: TK " + last4(x.toAcc) + " +" + money(x.amount) + " VND tu " + sender + ". ND: " + x.content + ". So du " + money(bal) + " VND."
+                                                : "Tài khoản " + last4(x.toAcc) + " vừa nhận " + vnd(x.amount) + " từ " + sender + ". Nội dung: " + x.content + ". Số dư: " + vnd(bal) + ".")
+                                        : "MiniBank: Account " + last4(x.toAcc) + " received " + vnd(x.amount) + " from " + sender + ". Content: " + x.content + ". Balance: " + vnd(bal) + ".",
+  welcome: (vi, acc, sms) => vi ? (sms ? "MiniBank: Chao mung Quy khach. Tai khoan " + last4(acc) + " da duoc mo thanh cong." : "Chào mừng Quý khách đến với MiniBank. Tài khoản " + last4(acc) + " đã được mở thành công.")
+                                : "Welcome to MiniBank. Your account " + last4(acc) + " has been created.",
+};
+const isVi = (c) => c.lang === "Vietnamese";
+
+/* ---------------------------------------------------------- business rules */
+function feeFor(bank, amount) { if (bank === "MiniBank") return 0; for (const t of CONFIG.feeTiers) if (amount < t.below) return t.fee; return 0; }
+const findCust = (st, id) => st.customers.find((c) => c.id === id);
+const findAcc = (st, n) => st.accounts.find((a) => a.number === n);
+const custAccounts = (st, id) => st.accounts.filter((a) => a.owner === id).sort((a, b) => (a.number < b.number ? -1 : 1));
+function usedToday(st, custId) {
+  const d0 = dayStart(now()), d1 = d0 + DAY;
+  return st.txs.filter((x) => x.fromCust === custId && (x.status === "Completed") && x.doneAt >= d0 && x.doneAt < d1).reduce((s, x) => s + x.amount, 0);
+}
+function overLimit(st, custId, amount) {
+  const used = usedToday(st, custId);
+  return used + amount > CONFIG.dailyLimit;
+}
+const remainingLimit = (st, custId) => CONFIG.dailyLimit - usedToday(st, custId);
+
+// REQ-07 / REQ-12: receiver account checks. Returns {name} or {code}.
+function checkReceiver(st, bank, acc, fromAcc) {
+  acc = String(acc).trim();
+  if (bank === "MiniBank") {
+    if (!/^\d{10}$/.test(acc)) return { code: "E113" };
+    const a = findAcc(st, acc); if (!a) return { code: "E104" };
+    if (a.status === "Closed") return { code: "E111" };
+    if (fromAcc && acc === fromAcc) return { code: "E105" };
+    return { name: upperName(findCust(st, a.owner).name) };
+  }
+  if (!/^\d{6,19}$/.test(acc)) return { code: "E113" };
+  const name = napasLookup(bank, acc); if (!name) return { code: "E104" };
+  return { name };
+}
+function parseAmount(s) {
+  const raw = String(s).trim().replace(/,/g, "");
+  if (!/^\d+$/.test(raw)) return { code: "E101" };
+  const v = raw.replace(/^0+/, "");
+  if (v === "") return { code: "E101" };
+  if (v.length > String(CONFIG.dailyLimit).length || +v > CONFIG.dailyLimit) return { code: "E102" };
+  return { value: +v };
+}
+function checkContent(s) { const c = String(s).trim(); if (c.length > 100 || !/^[A-Za-z0-9 .,\-\/]*$/.test(c)) return { code: "E106" }; return { value: c }; }
+function checkPassword(pw) { return pw.length >= 8 && pw.length <= 32 && /[A-Z]/.test(pw) && /[a-z]/.test(pw) && /[0-9]/.test(pw) && !/\s/.test(pw); }
+
+/* ---------------------------------------------------------- sessions (REQ-01) */
+const SID_KEY = "minibank.sid";
+const sid = () => sessionStorage.getItem(SID_KEY);
+function me() { const s = sid(); if (!s || !S.sessions[s]) return null; return findCust(S, S.sessions[s].user) || null; }
+function endSessionsOf(st, userId) { for (const k of Object.keys(st.sessions)) if (st.sessions[k].user === userId) { cancelOpenOrders(st, k); delete st.sessions[k]; } }
+function cancelOpenOrders(st, sessionId) {
+  st.txs.forEach((x) => { if (x.sid === sessionId && (x.status === "Draft" || x.status === "Waiting OTP") && !x.processing) { x.status = "Cancelled"; x.doneAt = now(); } });
+}
+let lastTouch = 0;
+function touch() { const s = sid(); if (!s) return; const t = Date.now(); if (t - lastTouch < 1000) return; lastTouch = t; tx((st) => { if (st.sessions[s]) st.sessions[s].last = t; }); }
+
+/* ---------------------------------------------------------- transfer execution */
+function failTx(st, x, code) { x.status = "Failed"; x.error = code; x.doneAt = now(); x.processing = false; }
+function recheck(st, x) { // REQ-10: balance first, then daily limit
+  const a = findAcc(st, x.fromAcc);
+  if (x.amount + x.fee > a.balance) return "E103";
+  if (overLimit(st, x.fromCust, x.amount)) return "E102";
+  return null;
+}
+function executeTx(st, x) {
+  const t = now(), a = findAcc(st, x.fromAcc), sender = findCust(st, x.fromCust);
+  a.balance -= x.amount; addEntry(st, a.number, t, x.id, "Transfer to " + x.toName + ": " + x.content, x.amount, 0, a.balance);
+  if (x.fee > 0) { a.balance -= x.fee; addEntry(st, a.number, t, x.id, "Transfer fee", x.fee, 0, a.balance); }
+  if (x.bank === "MiniBank") {
+    const b = findAcc(st, x.toAcc); b.balance += x.amount;
+    addEntry(st, b.number, t, x.id, "Transfer from " + upperName(sender.name) + ": " + x.content, 0, x.amount, b.balance);
+    const rc = findCust(st, b.owner);
+    sendNotice(st, rc, rc.notify, T.recv(isVi(rc), x, upperName(sender.name), b.balance, rc.notify === "SMS"));
+  }
+  x.status = "Completed"; x.doneAt = t; x.processing = false; x.newBalance = a.balance;
+  sendNotice(st, sender, sender.notify, T.sent(isVi(sender), x, a.balance, sender.notify === "SMS"));
+  if (x.saveReceiver) {
+    const list = st.receivers[x.fromCust] || (st.receivers[x.fromCust] = []);
+    if (!list.some((r) => r.bank === x.bank && r.acc === x.toAcc)) {
+      if (list.length >= CONFIG.maxReceivers) x.receiverNotice = "E201";
+      else list.push({ bank: x.bank, acc: x.toAcc, name: x.toName, nickname: "", addedAt: t });
+    }
+  }
+}
+function resolveNapas(id) {
+  return tx((st) => {
+    const x = st.txs.find((y) => y.id === id); if (!x || !x.processing) return x;
+    if (napasNoResponse(x.bank, x.toAcc)) { failTx(st, x, "E110"); return x; }
+    const code = recheck(st, x); if (code) { failTx(st, x, code); return x; }
+    executeTx(st, x); return x;
+  });
+}
+
+/* ---------------------------------------------------------- router */
+let cur = { name: null, id: null }, internal = false, flash = null, loginMsg = null;
+function go(h) { if (location.hash === h) { render(); return; } internal = true; location.hash = h; }
+function leaving() { // REQ-11: leaving Review or OTP cancels the open order
+  if ((cur.name === "review" || cur.name === "otp") && cur.id) tx((st) => { const x = st.txs.find((y) => y.id === cur.id); if (x && (x.status === "Draft" || x.status === "Waiting OTP") && !x.processing) { x.status = "Cancelled"; x.doneAt = now(); } });
+}
+window.addEventListener("hashchange", () => { if (!internal) leaving(); internal = false; render(); });
+window.addEventListener("beforeunload", () => { leaving(); });
+
+const ROUTES = { login: 0, register: 0, accounts: 1, transfer: 1, review: 1, otp: 1, receipt: 1, receivers: 1, statement: 1, settings: 1, admin: 2 };
+function render() {
+  load();
+  const [name, id] = (location.hash.replace(/^#\/?/, "") || "login").split("/");
+  const r = name in ROUTES ? name : "login";
+  const u = me();
+  if (ROUTES[r] === 1 && (!u || u.role !== "customer")) return go(u && u.role === "admin" ? "#/admin" : "#/login");
+  if (ROUTES[r] === 2 && (!u || u.role !== "admin")) return go(u ? "#/accounts" : "#/login");
+  if ((r === "login" || r === "register") && u) return go(u.role === "admin" ? "#/admin" : "#/accounts");
+  cur = { name: r, id: id || null };
+  renderHeader(u, r);
+  VIEWS[r](u, id);
+  renderToolbar();
+  window.scrollTo(0, 0);
+}
+function renderHeader(u, r) {
+  const items = !u ? [] : u.role === "admin" ? [["admin", "Admin"]] : [["accounts", "Accounts"], ["transfer", "Transfer"], ["receivers", "Receivers"], ["statement", "Statement"], ["settings", "Settings"]];
+  const on = { review: "transfer", otp: "transfer", receipt: "transfer" }[r] || r;
+  $("nav").innerHTML = items.map(([k, l]) => `<a href="#/${k}" class="${k === on ? "on" : ""}">${l}</a>`).join("");
+  $("who").innerHTML = u ? `<span>${esc(u.name)}</span><button class="btn sm" id="logout">Log out</button>` : "";
+  if (u) $("logout").onclick = () => { leaving(); tx((st) => { const s = sid(); cancelOpenOrders(st, s); delete st.sessions[s]; }); sessionStorage.removeItem(SID_KEY); cur = { name: null }; go("#/login"); };
+  $("foot").textContent = "MiniBank 1.0 (" + BUILD + "). All data are fake test data.";
+}
+const setErr = (id, code, n) => { const e = $(id); if (e) e.textContent = code ? msg(code, n) : ""; };
+const flashHtml = () => { const f = flash; flash = null; return f ? `<div class="msg ${f.ok ? "ok" : "bad"}">${esc(f.text)}</div>` : ""; };
+function onSubmit(formId, fn) { $(formId).addEventListener("submit", (e) => { e.preventDefault(); fn(); }); }
+
+/* ---------------------------------------------------------- views */
+const VIEWS = {};
+VIEWS.login = () => {
+  const m = loginMsg; loginMsg = null;
+  $("app").innerHTML = `<div class="card narrow"><h1>Log in</h1>${m ? `<div class="msg bad" id="loginmsg">${esc(m)}</div>` : ""}
+  <form id="f" novalidate><label for="u">Username</label><input id="u" autocomplete="username">
+  <label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+  <div class="err" id="err-login"></div>
+  <div class="btns"><button class="btn pri" id="btn-login" type="submit">Log in</button></div></form>
+  <p class="sub">New to MiniBank? <a href="#/register" id="lnk-register">Open an account</a></p></div>`;
+  $("u").focus();
+  onSubmit("f", () => {
+    const uname = $("u").value.trim(), pw = $("p").value;
+    const r = tx((st) => {
+      if (!uname || !pw) return { code: "E001" };
+      const c = st.customers.find((x) => x.username.toLowerCase() === uname.toLowerCase());
+      if (!c) return { code: "E001" };
+      if (c.status === "Locked") return { code: "E002" };
+      if (c.pw !== hashPw(c.username, pw)) {
+        c.fails = (c.fails || 0) + 1;
+        if (c.fails >= CONFIG.passwordMaxFails) {
+          c.status = "Locked"; endSessionsOf(st, c.id);
+          if (c.role === "customer") sendNotice(st, c, "Email", T.locked(isVi(c)));
+          return { code: "E002" };
+        }
+        return { code: "E001" };
+      }
+      c.fails = 0;
+      const s = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      st.sessions[s] = { user: c.id, last: Date.now() };
+      return { sid: s, role: c.role };
+    });
+    if (r.code) { setErr("err-login", r.code); $("p").value = ""; return; }
+    sessionStorage.setItem(SID_KEY, r.sid); go(r.role === "admin" ? "#/admin" : "#/accounts");
+  });
+};
+
+VIEWS.accounts = (u) => {
+  const accs = custAccounts(S, u.id);
+  const recent = S.txs.filter((x) => x.fromCust === u.id && ["Completed", "Failed", "Cancelled"].includes(x.status)).sort((a, b) => b.createdAt - a.createdAt || (b.id > a.id ? 1 : -1)).slice(0, 10);
+  $("app").innerHTML = `${flashHtml()}<div class="card"><h1>Accounts</h1>
+  <div class="tw"><table id="tbl-accounts"><thead><tr><th>Account number</th><th>Type</th><th class="n">Balance</th><th>Status</th></tr></thead><tbody>
+  ${accs.map((a) => `<tr><td>${a.number}</td><td>${a.type}</td><td class="n">${vnd(a.balance)}</td><td>${a.status}</td></tr>`).join("")}</tbody></table></div>
+  <p class="limit" style="margin-top:14px">Remaining daily limit: <b id="remaining">${vnd(remainingLimit(S, u.id))}</b></p></div>
+  <div class="card"><h2>Recent transfers</h2>${recent.length ? `<div class="tw"><table id="tbl-recent" class="wide"><thead><tr><th>Time</th><th>Receiver</th><th class="n">Amount</th><th>Status</th></tr></thead><tbody>
+  ${recent.map((x) => `<tr><td>${fmtDT(x.createdAt)}</td><td>${esc(x.toName)}<div class="sub">${esc(x.bank)} ${esc(x.toAcc)}</div></td><td class="n">${vnd(x.amount)}</td><td class="st-${x.status}">${x.status}</td></tr>`).join("")}</tbody></table></div>` : `<p class="sub">No transfers yet.</p>`}</div>`;
+};
+
+VIEWS.transfer = (u) => {
+  const accs = custAccounts(S, u.id).filter((a) => a.status === "Active");
+  $("app").innerHTML = `<div class="card"><h1>Transfer</h1>
+  <p class="limit">Remaining daily limit: <b id="remaining">${vnd(remainingLimit(S, u.id))}</b></p>
+  <form id="f" novalidate>
+  <label for="from">From account</label><select id="from">${accs.map((a) => `<option value="${a.number}">${a.number} · ${a.type} · ${vnd(a.balance)}</option>`).join("")}</select>
+  <label for="bank">Receiver bank</label><select id="bank">${CONFIG.banks.map((b) => `<option>${b}</option>`).join("")}</select>
+  <label for="acc">Receiver account</label><input id="acc" inputmode="numeric" autocomplete="off">
+  <div class="err" id="err-acc"></div>
+  <div style="margin-top:4px"><button type="button" class="linkbtn" id="pick">Choose a saved receiver</button></div>
+  <label for="rname">Receiver name</label><input id="rname" readonly tabindex="-1">
+  <label for="amt">Amount (VND)</label><input id="amt" inputmode="numeric" autocomplete="off">
+  <div class="err" id="err-amt"></div>
+  <label for="content">Content</label><input id="content" autocomplete="off">
+  <div class="err" id="err-content"></div>
+  <label class="chk"><input type="checkbox" id="save"> Save this receiver</label>
+  <div class="btns"><button class="btn pri" id="btn-continue" type="submit">Continue</button><button class="btn" type="button" id="btn-cancel">Cancel</button></div>
+  </form></div>`;
+  const lookup = () => {
+    load(); const acc = $("acc").value;
+    if (acc.trim() === "") { $("rname").value = ""; setErr("err-acc"); return null; }
+    const r = checkReceiver(S, $("bank").value, acc, $("from").value);
+    $("rname").value = r.name || ""; setErr("err-acc", r.code); return r;
+  };
+  $("acc").addEventListener("blur", lookup);
+  $("bank").addEventListener("change", () => { if ($("acc").value.trim()) lookup(); else $("rname").value = ""; });
+  $("from").addEventListener("change", () => { if ($("acc").value.trim()) lookup(); });
+  $("amt").addEventListener("blur", () => { const r = parseAmount($("amt").value); if (r.value) $("amt").value = money(r.value); });
+  $("btn-cancel").onclick = () => go("#/accounts");
+  $("pick").onclick = () => {
+    load(); const list = S.receivers[u.id] || [];
+    overlay(`<h2>Choose a saved receiver</h2>${list.length ? list.map((r, i) => `<button class="pick" data-i="${i}"><b>${esc(r.name)}</b>${r.nickname ? " (" + esc(r.nickname) + ")" : ""}<div class="sub">${esc(r.bank)} ${esc(r.acc)}</div></button>`).join("") : `<p class="sub">You have no saved receivers.</p>`}
+      <div class="btns"><button class="btn" id="ov-close">Close</button></div>`);
+    document.querySelectorAll(".pick").forEach((b) => b.onclick = () => { const r = list[+b.dataset.i]; $("bank").value = r.bank; $("acc").value = r.acc; closeOverlay(); lookup(); });
+  };
+  onSubmit("f", () => {
+    load();
+    const from = $("from").value, bank = $("bank").value;
+    // Step 1: all fields
+    const rr = $("acc").value.trim() === "" ? { code: "E113" } : checkReceiver(S, bank, $("acc").value, from);
+    $("rname").value = rr.name || ""; setErr("err-acc", rr.code);
+    const ar = parseAmount($("amt").value); setErr("err-amt", ar.code);
+    const cr = checkContent($("content").value); setErr("err-content", cr.code);
+    if (rr.code || ar.code || cr.code) return;
+    if (!from) return;
+    const amount = ar.value, fee = feeFor(bank, amount), a = findAcc(S, from);
+    // Step 2: balance, step 3: daily limit
+    if (amount + fee > a.balance) return setErr("err-amt", "E103");
+    if (overLimit(S, u.id, amount)) return setErr("err-amt", "E102");
+    const content = cr.value || upperName(u.name) + " transfer";
+    const id = tx((st) => { const t = now(), id = nextTxId(st, t);
+      st.txs.push({ id, fromCust: u.id, fromAcc: from, bank, toAcc: $("acc").value.trim(), toName: rr.name, amount, fee, content, saveReceiver: $("save").checked, status: "Draft", createdAt: t, sid: sid(), tries: 0 });
+      return id; });
+    go("#/review/" + id);
+  });
+};
+
+const ownTx = (u, id) => S.txs.find((x) => x.id === id && x.fromCust === u.id);
+const gone = () => { $("app").innerHTML = `<div class="card"><h1>Transfer</h1><p>This transfer is no longer available.</p><div class="btns"><a class="btn pri" href="#/transfer">New transfer</a> <a class="btn" href="#/accounts">Accounts</a></div></div>`; };
+const txRows = (x) => `<div class="kv">
+  <div>From account</div><div>${x.fromAcc}</div>
+  <div>Receiver bank</div><div>${esc(x.bank)}</div>
+  <div>Receiver account</div><div>${esc(x.toAcc)}</div>
+  <div>Receiver name</div><div>${esc(x.toName)}</div>
+  <div>Amount</div><div>${vnd(x.amount)}</div>
+  <div>Fee</div><div>${vnd(x.fee)}</div>
+  <div>Total</div><div><b>${vnd(x.amount + x.fee)}</b></div>
+  <div>Content</div><div>${esc(x.content)}</div></div>`;
+
+VIEWS.review = (u, id) => {
+  const x = ownTx(u, id); if (!x || x.status !== "Draft") return gone();
+  $("app").innerHTML = `<div class="card"><h1>Review</h1><p class="sub">Please check the transfer before you submit it.</p>${txRows(x)}
+  <div class="err" id="err-review"></div>
+  <div class="btns"><button class="btn pri" id="btn-submit">Submit</button><button class="btn" id="btn-cancel">Cancel</button></div></div>`;
+  $("btn-cancel").onclick = () => cancelFlow(id);
+  $("btn-submit").onclick = () => {
+    const r = tx((st) => { const y = st.txs.find((z) => z.id === id); if (!y || y.status !== "Draft") return "gone";
+      if (!st.smsOn) return "E112";
+      const c = findCust(st, y.fromCust); y.status = "Waiting OTP"; y.sentAt = now(); y.tries = 0;
+      st.inbox.push({ t: now(), channel: "SMS", to: c.phone, text: T.otp(isVi(c)) });
+      return "ok"; });
+    if (r === "gone") return gone();
+    if (r !== "ok") return setErr("err-review", r);
+    go("#/otp/" + id);
+  };
+};
+function cancelFlow(id) {
+  tx((st) => { const y = st.txs.find((z) => z.id === id); if (y && (y.status === "Draft" || y.status === "Waiting OTP") && !y.processing) { y.status = "Cancelled"; y.doneAt = now(); } });
+  flash = { ok: true, text: "The transfer has been cancelled." }; go("#/accounts");
+}
+
+VIEWS.otp = (u, id) => {
+  const x = ownTx(u, id); if (!x) return gone();
+  if (x.status === "Completed") return go("#/receipt/" + id);
+  if (x.status === "Failed") {
+    $("app").innerHTML = `<div class="card"><h1>Enter OTP</h1><div class="msg bad" id="err-otp">${esc(msg(x.error))}</div>${txRows(x)}
+    <div class="btns"><a class="btn pri" href="#/accounts" id="btn-done">Done</a> <a class="btn" href="#/transfer">New transfer</a></div></div>`; return;
+  }
+  if (x.status !== "Waiting OTP") return gone();
+  const c = findCust(S, x.fromCust);
+  $("app").innerHTML = `<div class="card narrow"><h1>Enter OTP</h1>
+  <p>We have sent a 6-digit OTP by SMS to <b>${"*".repeat(7) + esc(c.phone.slice(-3))}</b>.</p>
+  <p class="sub">Time left</p><div class="count" id="count">${otpLeft(x)} s</div>
+  <form id="f" novalidate><label for="otp">OTP</label><input id="otp" class="otp" inputmode="numeric" autocomplete="one-time-code">
+  <div class="err" id="err-otp"></div><div class="sub" id="processing"></div>
+  <div class="btns"><button class="btn pri" id="btn-confirm" type="submit">Confirm</button><button class="btn" type="button" id="btn-cancel">Cancel</button></div></form></div>`;
+  $("otp").focus();
+  if (x.processing) { $("btn-confirm").disabled = true; $("btn-cancel").disabled = true; $("processing").textContent = "Sending your transfer to the receiving bank..."; waitNapas(id); }
+  $("btn-cancel").onclick = () => cancelFlow(id);
+  onSubmit("f", () => {
+    if ($("btn-confirm").disabled) return;
+    $("btn-confirm").disabled = true;
+    const code = $("otp").value.trim();
+    const r = tx((st) => {
+      const y = st.txs.find((z) => z.id === id); if (!y || y.status !== "Waiting OTP" || y.processing) return { stale: true };
+      if (now() - y.sentAt > otpLimitMs()) { failTx(st, y, "E108"); return { fail: true }; }
+      if (!/^\d{6}$/.test(code) || code !== CONFIG.testOtp) {
+        y.tries = (y.tries || 0) + 1;
+        if (y.tries >= CONFIG.otpMaxTries) { failTx(st, y, "E109"); return { fail: true }; }
+        return { wrong: CONFIG.otpMaxTries - y.tries };
+      }
+      const rc = recheck(st, y); if (rc) { failTx(st, y, rc); return { fail: true }; }
+      if (y.bank === "MiniBank") { executeTx(st, y); return { done: true }; }
+      y.processing = true; y.napasAt = now(); return { napas: true };
+    });
+    if (r.stale) return render();
+    if (r.wrong !== undefined) { setErr("err-otp", "E107", r.wrong); $("otp").value = ""; $("btn-confirm").disabled = false; $("otp").focus(); return; }
+    if (r.fail) return render();
+    if (r.done) return go("#/receipt/" + id);
+    render();
+  });
+};
+const otpLimitMs = () => (CONFIG.otpSeconds) * 1000;
+const otpLeft = (x) => Math.max(0, CONFIG.otpSeconds - Math.floor((now() - x.sentAt) / 1000));
+const napasWaits = {};
+function waitNapas(id) {
+  if (napasWaits[id]) return;
+  load(); const x = S.txs.find((y) => y.id === id); if (!x) return;
+  const wait = napasNoResponse(x.bank, x.toAcc) ? CONFIG.napasTimeoutSeconds * 1000 : CONFIG.napasDelayMs;
+  const left = Math.max(0, wait - (now() - x.napasAt));
+  napasWaits[id] = setTimeout(() => { delete napasWaits[id]; const y = resolveNapas(id); if (cur.name === "otp" && cur.id === id) { if (y && y.status === "Completed") go("#/receipt/" + id); else render(); } }, left);
+}
+
+VIEWS.receipt = (u, id) => {
+  const x = ownTx(u, id); if (!x || x.status !== "Completed") return gone();
+  $("app").innerHTML = `<div class="card"><h1 class="st-Completed">Transfer successful</h1>
+  ${x.receiverNotice ? `<div class="msg bad" id="receiver-notice">${esc(msg(x.receiverNotice))}</div>` : ""}
+  <div class="kv"><div>Transaction ID</div><div id="txid">${x.id}</div><div>Time</div><div>${fmtDTs(x.doneAt)}</div></div><div style="height:8px"></div>${txRows(x)}
+  <div class="kv" style="margin-top:6px"><div>New balance</div><div id="newbal"><b>${vnd(x.newBalance)}</b></div></div>
+  <div class="btns"><a class="btn pri" href="#/accounts" id="btn-done">Done</a> <a class="btn" href="#/transfer" id="btn-new">New transfer</a></div></div>`;
+};
+
+VIEWS.receivers = (u) => {
+  const list = S.receivers[u.id] || [];
+  $("app").innerHTML = `${flashHtml()}<div class="card"><h1>Receivers</h1>
+  <p class="sub">${list.length} of ${CONFIG.maxReceivers} receivers saved.</p>
+  <div id="addbox"><button class="btn pri" id="btn-add">Add receiver</button></div>
+  ${list.length ? `<div class="tw" style="margin-top:12px"><table id="tbl-receivers" class="wide"><thead><tr><th>Bank</th><th>Account</th><th>Name</th><th>Nickname</th><th></th></tr></thead><tbody>
+  ${list.map((r, i) => `<tr><td>${esc(r.bank)}</td><td>${esc(r.acc)}</td><td>${esc(r.name)}</td><td>${esc(r.nickname)}</td><td><button class="btn sm del" data-i="${i}">Delete</button></td></tr>`).join("")}</tbody></table></div>` : `<p class="sub">You have no saved receivers.</p>`}</div>`;
+  document.querySelectorAll(".del").forEach((b) => b.onclick = () => {
+    const r = list[+b.dataset.i];
+    confirmBox(`Delete receiver ${r.name} (${r.bank} ${r.acc})?`, () => { tx((st) => { const l = st.receivers[u.id] || []; const k = l.findIndex((z) => z.bank === r.bank && z.acc === r.acc); if (k >= 0) l.splice(k, 1); }); render(); });
+  });
+  $("btn-add").onclick = () => {
+    $("addbox").innerHTML = `<form id="f" novalidate class="card" style="background:#fafcfb"><h2>Add receiver</h2>
+    <label for="bank">Receiver bank</label><select id="bank">${CONFIG.banks.map((b) => `<option>${b}</option>`).join("")}</select>
+    <label for="acc">Receiver account</label><input id="acc" inputmode="numeric" autocomplete="off"><div class="err" id="err-acc"></div>
+    <label for="rname">Receiver name</label><input id="rname" readonly tabindex="-1">
+    <label for="nick">Nickname</label><input id="nick" autocomplete="off"><div class="err" id="err-nick"></div>
+    <div class="err" id="err-add"></div>
+    <div class="btns"><button class="btn pri" type="submit" id="btn-save">Save</button><button class="btn" type="button" id="btn-close">Cancel</button></div></form>`;
+    $("acc").focus();
+    const lookup = () => { load(); if ($("acc").value.trim() === "") { $("rname").value = ""; setErr("err-acc"); return; } const r = checkReceiver(S, $("bank").value, $("acc").value, null); $("rname").value = r.name || ""; setErr("err-acc", r.code); };
+    $("acc").addEventListener("blur", lookup); $("bank").addEventListener("change", () => { if ($("acc").value.trim()) lookup(); });
+    $("btn-close").onclick = () => render();
+    onSubmit("f", () => {
+      load(); const bank = $("bank").value, acc = $("acc").value.trim(), nick = $("nick").value.trim();
+      const rr = acc === "" ? { code: "E113" } : checkReceiver(S, bank, acc, null);
+      $("rname").value = rr.name || ""; setErr("err-acc", rr.code);
+      const nk = nick.length > 30 ? "E203" : null; setErr("err-nick", nk); setErr("err-add");
+      if (rr.code || nk) return;
+      const res = tx((st) => { const l = st.receivers[u.id] || (st.receivers[u.id] = []);
+        if (l.length >= CONFIG.maxReceivers) return "E201";
+        if (l.some((z) => z.bank === bank && z.acc === acc)) return "E202";
+        l.push({ bank, acc, name: rr.name, nickname: nick, addedAt: now() }); return null; });
+      if (res) return setErr("err-add", res);
+      render();
+    });
+  };
+};
+
+let lastView = null; // REQ-09: last valid View
+VIEWS.statement = (u) => {
+  const accs = custAccounts(S, u.id), today = dayStart(now());
+  $("app").innerHTML = `<div class="card"><h1>Statement</h1><form id="f" novalidate>
+  <div class="row"><div><label for="sacc">Account</label><select id="sacc">${accs.map((a) => `<option value="${a.number}">${a.number} · ${a.type}${a.status === "Closed" ? " · Closed" : ""}</option>`).join("")}</select></div>
+  <div><label for="dfrom">From</label><div class="dwrap"><input id="dfrom" placeholder="dd/mm/yyyy" value="${fmtDate(today - 6 * DAY)}"><button type="button" class="cal" data-for="dfrom" aria-label="Choose From date">&#128197;</button><input type="date" tabindex="-1" data-for="dfrom"></div></div>
+  <div><label for="dto">To</label><div class="dwrap"><input id="dto" placeholder="dd/mm/yyyy" value="${fmtDate(today)}"><button type="button" class="cal" data-for="dto" aria-label="Choose To date">&#128197;</button><input type="date" tabindex="-1" data-for="dto"></div></div></div>
+  <div class="err" id="err-stmt"></div>
+  <div class="btns"><button class="btn pri" type="submit" id="btn-view">View</button><button class="btn" type="button" id="btn-pdf">Export PDF</button></div></form></div>
+  <div class="card" id="result"></div>`;
+  document.querySelectorAll(".cal").forEach((b) => b.onclick = () => {
+    const di = b.parentNode.querySelector("input[type=date]"), t = parseDate($(b.dataset.for).value);
+    if (t) { const p = parts(t); di.value = p.y + "-" + pad(p.m) + "-" + pad(p.d); }
+    try { di.showPicker(); } catch (e) { di.focus(); di.click(); }
+  });
+  document.querySelectorAll("input[type=date]").forEach((di) => di.addEventListener("change", () => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(di.value); if (m) $(di.dataset.for).value = m[3] + "/" + m[2] + "/" + m[1]; }));
+  const view = () => {
+    load(); setErr("err-stmt");
+    const f = parseDate($("dfrom").value), t = parseDate($("dto").value), today = dayStart(now());
+    let code = null;
+    if (f === null || t === null) code = "E304";
+    else if (f > today || t > today) code = "E302";
+    else if (f > t) code = "E301";
+    else if (Math.round((t - f) / DAY) + 1 > 90) code = "E303";
+    if (code) return setErr("err-stmt", code);
+    lastView = { acc: $("sacc").value, from: f, to: t, user: u.id };
+    $("result").innerHTML = statementHtml(stmtData(lastView));
+  };
+  onSubmit("f", view);
+  $("btn-pdf").onclick = () => { if (!lastView || lastView.user !== u.id) return; load(); downloadPdf(stmtData(lastView)); };
+  lastView = null; view();
+};
+function stmtData(v) {
+  const a = findAcc(S, v.acc), c = findCust(S, a.owner), t1 = v.to + DAY;
+  const all = S.entries.filter((e) => e.acc === v.acc).sort((x, y) => x.t - y.t || x.n - y.n);
+  const before = all.filter((e) => e.t < v.from), inP = all.filter((e) => e.t >= v.from && e.t < t1);
+  const opening = before.length ? before[before.length - 1].bal : a.initial;
+  const closing = inP.length ? inP[inP.length - 1].bal : opening;
+  const rows = inP.slice().reverse();
+  return { acc: a, cust: c, from: v.from, to: v.to, opening, closing, rows,
+    debit: inP.reduce((s, e) => s + e.debit, 0), credit: inP.reduce((s, e) => s + e.credit, 0) };
+}
+function statementHtml(d) {
+  return `<div class="row" style="margin-bottom:10px"><div><div class="sub">Opening balance</div><div class="big" id="opening">${vnd(d.opening)}</div></div>
+  <div><div class="sub">Closing balance</div><div class="big" id="closing">${vnd(d.closing)}</div></div></div>
+  <p class="sub">Account ${d.acc.number} (${d.acc.type}), ${fmtDate(d.from)} to ${fmtDate(d.to)}</p>
+  ${d.rows.length ? `<div class="tw"><table id="tbl-stmt" class="wide"><thead><tr><th>Date</th><th>Transaction ID</th><th>Description</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr></thead><tbody>
+  ${d.rows.map((e) => `<tr><td style="white-space:nowrap">${fmtDT(e.t)}</td><td>${e.txId}</td><td>${esc(e.desc)}</td><td class="n">${e.debit ? money(e.debit) : ""}</td><td class="n">${e.credit ? money(e.credit) : ""}</td><td class="n">${money(e.bal)}</td></tr>`).join("")}</tbody></table></div>`
+  : `<p id="no-tx">No transactions in this period.</p>`}
+  <div class="row" style="margin-top:10px"><div><div class="sub">Total debit</div><b id="tdebit">${vnd(d.debit)}</b></div><div><div class="sub">Total credit</div><b id="tcredit">${vnd(d.credit)}</b></div></div>`;
+}
+
+VIEWS.settings = (u) => {
+  $("app").innerHTML = `${flashHtml()}<div class="card"><h1>Settings</h1><h2>Notifications</h2><form id="f1" novalidate>
+  <div class="row"><div><label for="notify">Notification channel</label><select id="notify">${["Email", "SMS", "None"].map((o) => `<option ${u.notify === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>
+  <div><label for="lang">Language</label><select id="lang">${["Vietnamese", "English"].map((o) => `<option ${u.lang === o ? "selected" : ""}>${o}</option>`).join("")}</select></div></div>
+  <p class="sub">Language is the language of the emails and SMS that MiniBank sends you.</p>
+  <div class="btns"><button class="btn pri" type="submit" id="btn-save">Save</button></div></form></div>
+  <div class="card"><h2>Change password</h2><form id="f2" novalidate>
+  <label for="cur">Current password</label><input id="cur" type="password" autocomplete="current-password"><div class="err" id="err-cur"></div>
+  <label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password"><div class="err" id="err-npw"></div>
+  <label for="cpw">Confirm new password</label><input id="cpw" type="password" autocomplete="new-password"><div class="err" id="err-cpw"></div>
+  <div class="btns"><button class="btn pri" type="submit" id="btn-change">Change password</button></div></form></div>`;
+  onSubmit("f1", () => { tx((st) => { const c = findCust(st, u.id); c.notify = $("notify").value; c.lang = $("lang").value; }); flash = { ok: true, text: "Your settings have been saved." }; render(); });
+  onSubmit("f2", () => {
+    ["err-cur", "err-npw", "err-cpw"].forEach((e) => setErr(e));
+    const cu = $("cur").value, np = $("npw").value, cp = $("cpw").value;
+    load(); const c = findCust(S, u.id);
+    if (c.pw !== hashPw(c.username, cu)) return setErr("err-cur", "E012");
+    if (!checkPassword(np)) return setErr("err-npw", "E011");
+    if (np !== cp) return setErr("err-cpw", "E013");
+    if (np === cu) return setErr("err-npw", "E014");
+    tx((st) => { const x = findCust(st, u.id); x.pw = hashPw(x.username, np); sendNotice(st, x, "Email", T.pwChanged(isVi(x))); });
+    flash = { ok: true, text: "Your password has been changed." }; render();
+  });
+};
+
+VIEWS.register = () => {
+  const F = (id, label, type, extra) => `<label for="${id}">${label}</label><input id="${id}" ${type ? `type="${type}"` : ""} ${extra || ""} autocomplete="off"><div class="err" id="err-${id}"></div>`;
+  const SEL = (id, label, opts) => `<label for="${id}">${label}</label><select id="${id}">${opts.map((o) => `<option>${o}</option>`).join("")}</select><div class="err" id="err-${id}"></div>`;
+  $("app").innerHTML = `<div class="card narrow" id="regcard"><h1>Open an account</h1><form id="f" novalidate>
+  ${F("fullname", "Full name")}${F("dob", "Date of birth", "", 'placeholder="dd/mm/yyyy"')}${F("idnum", "ID number", "", 'inputmode="numeric"')}
+  ${F("phone", "Phone", "", 'inputmode="numeric"')}${F("email", "Email")}${F("username", "Username")}
+  ${F("pw", "Password", "password")}${F("pw2", "Confirm password", "password")}
+  ${SEL("atype", "Account type", ["Standard", "VIP"])}${SEL("notify", "Notification channel", ["Email", "SMS", "None"])}${SEL("lang", "Language", ["Vietnamese", "English"])}
+  <div class="err" id="err-reg"></div>
+  <div class="btns"><button class="btn pri" type="submit" id="btn-register">Register</button><a class="btn" href="#/login">Back to Log in</a></div></form></div>`;
+  onSubmit("f", () => {
+    load();
+    const v = (id) => $(id).value;
+    const name = v("fullname").normalize("NFC").trim(), dob = parseDate(v("dob")), idn = v("idnum").trim(), phone = v("phone").trim(),
+      email = v("email").trim(), uname = v("username").trim(), pw = v("pw"), pw2 = v("pw2"), atype = v("atype");
+    const E = {};
+    if (name.length < 2 || name.length > 50 || !/^[\p{L} ]+$/u.test(name)) E.fullname = "E401";
+    let age = null;
+    if (dob === null) E.dob = "E304";
+    else { const t = parts(now()), b = parts(dob); age = t.y - b.y - (t.m < b.m || (t.m === b.m && t.d < b.d) ? 1 : 0); if (age < 15) E.dob = "E402"; }
+    if (!/^\d{12}$/.test(idn)) E.idnum = "E404"; else if (S.customers.some((c) => c.idNumber === idn)) E.idnum = "E405";
+    if (!/^0\d{9}$/.test(phone)) E.phone = "E406";
+    const at = email.split("@");
+    if (email.length > 100 || at.length !== 2 || !at[0] || !at[1] || at[1].indexOf(".") < 0) E.email = "E407";
+    if (!/^[A-Za-z][A-Za-z0-9]{5,19}$/.test(uname)) E.username = "E408"; else if (S.customers.some((c) => c.username.toLowerCase() === uname.toLowerCase())) E.username = "E409";
+    if (!checkPassword(pw)) E.pw = "E011";
+    if (pw !== pw2) E.pw2 = "E013";
+    if (atype === "VIP" && age !== null && age >= 15 && age < 18) E.atype = "E403";
+    ["fullname", "dob", "idnum", "phone", "email", "username", "pw", "pw2", "atype"].forEach((k) => setErr("err-" + k, E[k]));
+    setErr("err-reg");
+    if (Object.keys(E).length) return;
+    if (!ekycOk(idn)) return setErr("err-reg", "E410");
+    const acc = tx((st) => {
+      let n; do { n = "1" + String(Math.floor(Math.random() * 1e9)).padStart(9, "0"); } while (findAcc(st, n));
+      const k = st.customers.filter((c) => c.role === "customer").length + 1, id = "C" + pad(k);
+      const c = { id, role: "customer", name, username: uname, pw: hashPw(uname, pw), status: "Active", fails: 0, notify: v("notify"), lang: v("lang"), idNumber: idn, phone, email, dob: v("dob").trim() };
+      st.customers.push(c); st.accounts.push({ number: n, owner: id, type: atype, status: "Active", balance: 0, initial: 0 });
+      sendNotice(st, c, c.notify, T.welcome(isVi(c), n, c.notify === "SMS"));
+      return n; });
+    $("regcard").innerHTML = `<h1>Open an account</h1><div class="msg ok" id="reg-ok">Your account has been created. Account number: ${acc}</div><div class="btns"><a class="btn pri" href="#/login">Log in</a></div>`;
+  });
+};
+
+VIEWS.admin = () => {
+  const only = sessionStorage.getItem("minibank.lockedOnly") === "1";
+  const list = S.customers.filter((c) => c.role === "customer" && (!only || c.status === "Locked"));
+  $("app").innerHTML = `${flashHtml()}<div class="card"><h1>Admin</h1><label class="chk"><input type="checkbox" id="lockedonly" ${only ? "checked" : ""}> Locked only</label>
+  <div class="tw" style="margin-top:10px"><table id="tbl-admin" class="wide"><thead><tr><th>Customer ID</th><th>Full name</th><th>Username</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map((c) => `<tr><td>${c.id}</td><td>${esc(c.name)}</td><td>${esc(c.username)}</td><td>${c.status}</td><td>${c.status === "Locked" ? `<button class="btn sm unlock" data-id="${c.id}">Unlock</button>` : ""}</td></tr>`).join("")}</tbody></table></div></div>`;
+  $("lockedonly").onchange = (e) => { sessionStorage.setItem("minibank.lockedOnly", e.target.checked ? "1" : "0"); render(); };
+  document.querySelectorAll(".unlock").forEach((b) => b.onclick = () => {
+    const c = findCust(S, b.dataset.id);
+    confirmBox(`Unlock customer ${c.id} (${c.username})?`, () => {
+      tx((st) => { const x = findCust(st, c.id); if (x.status !== "Locked") return; x.status = "Active"; x.fails = 0; sendNotice(st, x, "Email", T.unlocked(isVi(x))); });
+      flash = { ok: true, text: "Customer unlocked." }; render();
+    });
+  });
+};
+
+/* ---------------------------------------------------------- overlays */
+function overlay(html) { $("ovl").innerHTML = `<div class="ov" id="ov"><div class="card">${html}</div></div>`; const c = $("ov-close"); if (c) c.onclick = closeOverlay; $("ov").addEventListener("click", (e) => { if (e.target.id === "ov") closeOverlay(); }); }
+function closeOverlay() { $("ovl").innerHTML = ""; }
+function confirmBox(text, onYes) {
+  overlay(`<p id="confirm-text">${esc(text)}</p><div class="btns"><button class="btn pri" id="btn-yes">Yes</button><button class="btn" id="btn-no">No</button></div>`);
+  $("btn-yes").onclick = () => { closeOverlay(); onYes(); }; $("btn-no").onclick = closeOverlay;
+}
+
+/* ---------------------------------------------------------- test toolbar (Appendix C) */
+function renderToolbar() {
+  $("toolbar").innerHTML = `<div class="tb"><b>TEST ENVIRONMENT</b><span>Test clock: <span id="clock">${fmtDTs(now())}</span></span>
+  <button class="btn" id="tb-inbox">Test Inbox</button><button class="btn" id="tb-next">Next day</button>
+  <button class="btn" id="tb-sms">SMS gateway: ${S.smsOn ? "On" : "Off"}</button><button class="btn" id="tb-reset">Reset test data</button></div>`;
+  $("tb-inbox").onclick = showInbox;
+  $("tb-next").onclick = () => { tx((st) => { const t = Date.now() + st.clockOffset, target = dayStart(t) + DAY; st.clockOffset += target - t;
+      st.txs.forEach((x) => { if ((x.status === "Draft" || x.status === "Waiting OTP") && !x.processing) { x.status = "Cancelled"; x.doneAt = Date.now() + st.clockOffset; } }); st.sessions = {}; });
+    sessionStorage.removeItem(SID_KEY); cur = { name: null }; go("#/login"); };
+  $("tb-sms").onclick = () => { tx((st) => { st.smsOn = !st.smsOn; }); renderToolbar(); };
+  $("tb-reset").onclick = () => confirmBox("Reset all test data? Every session will be logged out.", () => { localStorage.removeItem(STORE_KEY); S = seed(Date.now()); save(); sessionStorage.removeItem(SID_KEY); cur = { name: null }; lastView = null; go("#/login"); });
+}
+function showInbox() {
+  load();
+  const items = S.inbox.slice().reverse();
+  overlay(`<h2>Test Inbox</h2><p class="sub">Emails and SMS sent by MiniBank (stubs). Newest first.</p><div id="inbox">${items.length ? items.map((m) => `<div class="inbox-item"><div class="meta">${fmtDTs(m.t)} · ${m.channel} · ${esc(m.to)}</div>${esc(m.text)}</div>`).join("") : `<p class="sub">The inbox is empty.</p>`}</div><div class="btns"><button class="btn" id="ov-close">Close</button></div>`);
+}
+
+/* ---------------------------------------------------------- PDF (REQ-09), plain Helvetica */
+const HW = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const ascii = (s) => noAccents(s).replace(/[^\x20-\x7e]/g, "?");
+const tw = (s, size) => ascii(s).split("").reduce((w, ch) => w + HW[ch.charCodeAt(0) - 32], 0) * size / 1000;
+function wrap(s, width, size) {
+  const words = ascii(s).split(" "), lines = []; let line = "";
+  for (let w of words) {
+    while (tw(w, size) > width) { let k = w.length; while (k > 1 && tw(w.slice(0, k), size) > width) k--; if (line) { lines.push(line); line = ""; } lines.push(w.slice(0, k)); w = w.slice(k); }
+    const t = line ? line + " " + w : w; if (tw(t, size) > width && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line || !lines.length) lines.push(line); return lines;
+}
+function buildPdf(d) {
+  const PW = 595, PH = 842, M = 36, pages = []; let ops, y;
+  const pe = (s) => ascii(s).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const txt = (x, yy, s, size, bold) => ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td (${pe(s)}) Tj ET`);
+  const rtxt = (xr, yy, s, size, bold) => txt(xr - tw(s, size), yy, s, size, bold);
+  const hline = (yy) => ops.push(`0.5 w ${M} ${yy.toFixed(2)} m ${PW - M} ${yy.toFixed(2)} l S`);
+  const cols = [M, M + 72, M + 158, M + 352, M + 410, M + 468], colR = [0, 0, 0, M + 404, M + 462, PW - M];
+  const header = () => { txt(cols[0], y, "Date", 8, true); txt(cols[1], y, "Transaction ID", 8, true); txt(cols[2], y, "Description", 8, true); rtxt(colR[3], y, "Debit", 8, true); rtxt(colR[4], y, "Credit", 8, true); rtxt(colR[5], y, "Balance", 8, true); y -= 5; hline(y); y -= 11; };
+  const newPage = (first) => { ops = []; pages.push(ops); y = PH - M; if (!first) { txt(M, y, "MiniBank Account Statement, account " + d.acc.number + " (continued)", 9, true); y -= 20; header(); } };
+  newPage(true);
+  txt(M, y - 6, "MiniBank Account Statement", 18, true); y -= 34;
+  const info = [["Customer", noAccents(d.cust.name)], ["Account", d.acc.number + " (" + d.acc.type + ")"], ["Period", fmtDate(d.from) + " to " + fmtDate(d.to)], ["Opening balance", vnd(d.opening)], ["Closing balance", vnd(d.closing)]];
+  info.forEach(([k, v]) => { txt(M, y, k, 10, true); txt(M + 110, y, v, 10); y -= 15; });
+  y -= 10; header();
+  if (!d.rows.length) { txt(M, y, "No transactions in this period.", 10); y -= 16; }
+  d.rows.forEach((e) => {
+    const lines = wrap(e.desc, 186, 8), h = lines.length * 10 + 4;
+    if (y - h < M + 60) newPage(false);
+    txt(cols[0], y, fmtDT(e.t), 8); txt(cols[1], y, e.txId, 8);
+    lines.forEach((l, i) => txt(cols[2], y - i * 10, l, 8));
+    if (e.debit) rtxt(colR[3], y, money(e.debit), 8); if (e.credit) rtxt(colR[4], y, money(e.credit), 8); rtxt(colR[5], y, money(e.bal), 8);
+    y -= h; ops.push(`0.85 G`); hline(y + 7); ops.push(`0 G`);
+  });
+  if (y < M + 60) newPage(false);
+  y -= 8; txt(M, y, "Total debit", 10, true); txt(M + 110, y, vnd(d.debit), 10); y -= 15;
+  txt(M, y, "Total credit", 10, true); txt(M + 110, y, vnd(d.credit), 10); y -= 22;
+  txt(M, y, "Exported at " + fmtDTs(now()) + ". MiniBank test environment, all data are fake.", 8);
+  const objs = [], n = pages.length, base = 5;
+  objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  objs[2] = `<< /Type /Pages /Count ${n} /Kids [${pages.map((_, i) => base + i * 2 + " 0 R").join(" ")}] >>`;
+  objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  pages.forEach((p, i) => {
+    p.push(`BT /F1 8 Tf ${(PW - M - 40).toFixed(2)} 22 Td (Page ${i + 1}/${n}) Tj ET`);
+    const content = p.join("\n");
+    objs[base + i * 2] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${base + i * 2 + 1} 0 R >>`;
+    objs[base + i * 2 + 1] = `<< /Length ${content.length} >>\nstream\n${content}\nendstream`;
+  });
+  let out = "%PDF-1.4\n"; const offs = [];
+  for (let i = 1; i < objs.length; i++) { offs[i] = out.length; out += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+  const xref = out.length;
+  out += `xref\n0 ${objs.length}\n0000000000 65535 f \n` + offs.slice(1).map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("");
+  out += `trailer\n<< /Size ${objs.length} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return out;
+}
+function downloadPdf(d) {
+  const blob = new Blob([buildPdf(d)], { type: "application/pdf" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "MiniBank_Statement_" + d.acc.number + "_" + ymd(d.from) + "_" + ymd(d.to) + ".pdf";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ---------------------------------------------------------- ticker: session timeout, OTP expiry, clock */
+setInterval(() => {
+  load();
+  const c = $("clock"); if (c) c.textContent = fmtDTs(now());
+  const s = sid();
+  if (s) {
+    const ses = S.sessions[s];
+    if (!ses) { sessionStorage.removeItem(SID_KEY); cur = { name: null }; closeOverlay(); return go("#/login"); }
+    if (Date.now() - ses.last > CONFIG.sessionMinutes * 60000) {
+      tx((st) => { cancelOpenOrders(st, s); delete st.sessions[s]; });
+      sessionStorage.removeItem(SID_KEY); cur = { name: null }; loginMsg = msg("E003"); closeOverlay(); return go("#/login");
+    }
+  }
+  if (cur.name === "otp" && cur.id) {
+    const x = S.txs.find((y) => y.id === cur.id);
+    if (x && x.status === "Waiting OTP" && !x.processing) {
+      if (now() - x.sentAt > otpLimitMs()) { tx((st) => { const y = st.txs.find((z) => z.id === x.id); if (y.status === "Waiting OTP" && !y.processing) failTx(st, y, "E108"); }); render(); }
+      else { const el = $("count"); if (el) el.textContent = otpLeft(x) + " s"; }
+    }
+  }
+}, 250);
+["click", "keydown", "input", "touchstart"].forEach((ev) => document.addEventListener(ev, touch, true));
+
+/* ---------------------------------------------------------- start */
+load();
+tx((st) => {
+  const s = sid();
+  st.txs.forEach((x) => {
+    if (x.sid === s && (x.status === "Draft" || x.status === "Waiting OTP") && !x.processing) { x.status = "Cancelled"; x.doneAt = now(); }   // reload = leaving (REQ-11)
+    if ((x.status === "Draft" || x.status === "Waiting OTP") && !x.processing && x.sid && !st.sessions[x.sid]) { x.status = "Cancelled"; x.doneAt = now(); }
+  });
+});
+load();
+S.txs.filter((x) => x.processing && x.sid === sid()).forEach((x) => waitNapas(x.id));
+render();
+</script>
+</body>
+</html>
