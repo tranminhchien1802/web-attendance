@@ -70,22 +70,24 @@ jobs:
         run: npm exec --prefix fe -- playwright install --with-deps chromium
 
       - name: Prepare test database and evidence folder
+        working-directory: be
         run: |
-          mkdir -p .verification/evidence
-          touch .verification/attendance-ci.sqlite
-          php be/artisan migrate:fresh --seed --force
+          mkdir -p ../.verification/evidence
+          touch ../.verification/attendance-ci.sqlite
+          php artisan migrate:fresh --seed --force
 
       - name: Run PHPUnit and capture its output
         id: phpunit
         continue-on-error: true
         shell: bash
+        working-directory: be
         run: |
           set -o pipefail
-          if php be/artisan test --testdox --colors=never 2>&1 | tee .verification/evidence/phpunit-output.txt; then
+          if php artisan test --testdox --colors=never 2>&1 | tee ../.verification/evidence/phpunit-output.txt; then
             exit 0
           else
             result=$?
-            details=$(tail -n 12 .verification/evidence/phpunit-output.txt | paste -sd ' ' - | cut -c1-1500)
+            details=$(tail -n 12 ../.verification/evidence/phpunit-output.txt | paste -sd ' ' - | cut -c1-1500)
             echo "::error title=PHPUnit suite failed::$details"
             exit "$result"
           fi
@@ -109,17 +111,18 @@ jobs:
         id: playwright
         continue-on-error: true
         shell: bash
+        working-directory: be
         run: |
           set -o pipefail
-          php be/artisan serve --host=127.0.0.1 --port=3001 > .verification/evidence/laravel-server.log 2>&1 &
+          php artisan serve --host=127.0.0.1 --port=3001 > ../.verification/evidence/laravel-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:3001/up
-          if npm run test:e2e --prefix fe 2>&1 | tee .verification/evidence/playwright-output.txt; then
+          if (cd ../fe && npm run test:e2e) 2>&1 | tee ../.verification/evidence/playwright-output.txt; then
             exit 0
           else
             result=$?
-            details=$(tail -n 12 .verification/evidence/playwright-output.txt | paste -sd ' ' - | cut -c1-1500)
+            details=$(tail -n 12 ../.verification/evidence/playwright-output.txt | paste -sd ' ' - | cut -c1-1500)
             echo "::error title=Playwright suite failed::$details"
             exit "$result"
           fi
