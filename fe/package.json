@@ -6,10 +6,13 @@
     "dev:clean": "powershell -ExecutionPolicy Bypass -NoProfile -Command \"$p = Get-NetTCPConnection -LocalPort 3000 -ErrorAction SilentlyContinue; if ($p) { foreach ($item in $p) { if ($item.State -eq 'Listen' -or $item.State -eq 'Established') { Stop-Process -Id $item.OwningProcess -Force -ErrorAction SilentlyContinue } } }; Remove-Item -Recurse -Force .next -ErrorAction SilentlyContinue; next dev --hostname 0.0.0.0 --port 3000\"",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0 --port 3000",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "axios": "^1.21.1",
+    "csv-parse": "^5.6.0",
+    "exceljs": "^4.4.0",
     "jsqr": "1.4.0",
     "lucide-react": "^0.451.0",
     "next": "14.2.15",
@@ -17,6 +20,7 @@
     "react-dom": "18.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^20.14.12",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",

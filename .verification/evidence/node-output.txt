@@ -1,0 +1,38 @@
+✔ WB-A01-1 readAttendancePosition (1.7972ms)
+✔ WB-A01-2 readAttendancePosition (0.3042ms)
+✔ WB-A01-3 readAttendancePosition (0.8886ms)
+✔ WB-A01-4 readAttendancePosition (0.3905ms)
+✔ WB-A01-5 readAttendancePosition (0.2819ms)
+✔ WB-A02-1 readQrImage (0.7899ms)
+✔ WB-A02-2 readQrImage (0.3773ms)
+✔ WB-A02-3 readQrImage (0.4794ms)
+✔ WB-A02-4 readQrImage (20.7967ms)
+✔ WB-A02-5 readQrImage (10.2536ms)
+✔ WB-B01-1 readSession (0.2606ms)
+✔ WB-B01-2 readSession (0.2171ms)
+✔ WB-B01-3 readSession (0.2021ms)
+✔ WB-B01-4 readSession (0.1014ms)
+✔ WB-B01-5 readSession (0.1004ms)
+✔ WB-B01-6 readSession (0.1073ms)
+✔ WB-B01-7 readSession (0.0703ms)
+✔ WB-B01-8 readSession (0.0771ms)
+✔ WB-B02-1 managedUserBody via createManagedUser (2.8965ms)
+✔ WB-B02-2 managedUserBody via createManagedUser (0.514ms)
+✔ WB-C01-1 rowResult marks invalid rows as needing correction (0.7451ms)
+✔ WB-C01-2 rowResult preserves the action and prepared value (0.1612ms)
+✔ WB-C01-3 rowResult skips an empty data row (0.079ms)
+✔ WB-C02-1 isoDate normalizes dd/mm/yyyy (0.0702ms)
+✔ WB-C02-2 isoDate preserves the ISO date (0.048ms)
+✔ WB-D01-1 getLessonTime (0.0737ms)
+✔ WB-D01-2 getLessonTime (0.0365ms)
+✔ WB-D01-3 getLessonTime (0.026ms)
+✔ WB-D02-1 saveAnnouncement (0.6223ms)
+✔ WB-D02-2 saveAnnouncement (0.4755ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 486.6706

@@ -10,9 +10,15 @@ export type TeachingLog = {
   content: string;
   homework: string;
   periods: number;
+  theoryPeriods?: number | null;
+  practicePeriods?: number | null;
   notes: string;
+  headcount: number | null;
+  confirmed: boolean;
 };
-export type QrAttendanceSession = { token: string; expiresAt: number; createdAt: number; closed: boolean };
+export type AttendancePosition = { latitude: number; longitude: number; accuracy: number };
+export type AttendanceLocation = AttendancePosition & { distance: number | null; recordedAt: number };
+export type QrAttendanceSession = { token: string; expiresAt: number; createdAt: number; closed: boolean; hasReference: boolean };
 export type GradeRecord = { process?: number; exam?: number };
 export type AttendanceSettings = { totalPeriods: number; threshold: number; includeExcused: boolean };
 export type RosterStudent = { id: string; studentId: string; fullName: string; email: string; faculty: string; major: string };
@@ -27,6 +33,8 @@ export type Lesson = {
   endTime: string | null;
   type: "regular" | "makeup";
   records: Record<string, AttendanceStatus>;
+  attendanceNotes: Record<string, string>;
+  attendanceLocations?: Record<string, AttendanceLocation>;
   attendanceUpdatedAt: number | null;
   qr: QrAttendanceSession | null;
   journal: Omit<TeachingLog, "lessonId" | "classId" | "date"> | null;
@@ -38,6 +46,9 @@ export type PortalClass = {
   room: string | null;
   faculty: string;
   studentCount: number;
+  semester: string;
+  academicYear: string;
+  lecturer: string | null;
   roster: RosterStudent[];
   grades: Record<string, GradeRecord>;
   settings: AttendanceSettings;
@@ -101,20 +112,20 @@ export function getAbsenceSummary(course?: PortalClass, from = "", to = "") {
 const lessonPath = (id: string) => "/portal/lessons/" + encodeURIComponent(id);
 const classPath = (id: string) => "/portal/classes/" + encodeURIComponent(id);
 
-export async function saveClassAttendance(lessonId: string, records: Record<string, AttendanceStatus>, periods: number) {
-  await axiosClient.post("/attendance-live", { operation: "manual", lessonId, periods, records });
+export async function saveClassAttendance(lessonId: string, records: Record<string, AttendanceStatus>, periods: number, notes: Record<string, string> = {}) {
+  await axiosClient.post("/attendance-live", { operation: "manual", lessonId, periods, records, notes });
 }
 
-export async function createQrAttendanceSession(lessonId: string, duration: number) {
-  await axiosClient.post(lessonPath(lessonId) + "/qr", { duration });
+export async function createQrAttendanceSession(lessonId: string, duration: number, reference?: Pick<AttendancePosition, "latitude" | "longitude">) {
+  await axiosClient.post(lessonPath(lessonId) + "/qr", { duration, reference });
 }
 
 export async function closeQrSession(lessonId: string, token: string) {
   await axiosClient.delete(lessonPath(lessonId) + "/qr", { data: { token } });
 }
 
-export async function markPresentWithQr(token: string) {
-  const response = await axiosClient.post<{ date: string; message: string; duplicate: boolean }>("/attendance-live", { operation: "qr", token: token.trim() });
+export async function markPresentWithQr(token: string, location: AttendancePosition) {
+  const response = await axiosClient.post<{ date: string; message: string; duplicate: boolean }>("/attendance-live", { operation: "qr", token: token.trim(), location });
   return response.data;
 }
 
@@ -127,6 +138,13 @@ export async function saveTeachingLog(entry: Omit<TeachingLog, "id" | "date" | "
 
 export async function deleteTeachingLog(id: string) {
   await axiosClient.delete("/portal/journals/" + encodeURIComponent(id));
+}
+
+export type JournalEntry = Omit<TeachingLog, "id" | "date" | "classId">;
+export type JournalImportRow = JournalEntry & { row: number; journalId: string | null };
+
+export async function importTeachingLogs(classId: string, rows: JournalImportRow[]) {
+  await axiosClient.post(classPath(classId) + "/journals/import", { rows });
 }
 
 export async function saveClassGrade(classId: string, studentId: string, kind: "process" | "exam", value: number | undefined) {

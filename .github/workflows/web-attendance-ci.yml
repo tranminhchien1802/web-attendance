@@ -1,0 +1,97 @@
+name: Web Attendance CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:V0VCQVRURU5EQU5DRVdFQktFWUZPUkNJRklPTk9OTFk=
+      APP_DEBUG: "false"
+      APP_URL: http://127.0.0.1:3001
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ${{ github.workspace }}/.verification/attendance-ci.sqlite
+      DB_URL: ""
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+      API_BACKEND_URL: http://127.0.0.1:3001
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:3001
+      FRONTEND_URLS: http://127.0.0.1:3000,http://127.0.0.1:3001
+      CI: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: mbstring, pdo_sqlite, sqlite3
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: fe/package-lock.json
+
+      - name: Install backend dependencies
+        run: composer install --working-dir=be --no-interaction --prefer-dist
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix fe
+
+      - name: Install Playwright Chromium
+        run: npm exec --prefix fe -- playwright install --with-deps chromium
+
+      - name: Prepare test database and evidence folder
+        run: |
+          mkdir -p .verification/evidence
+          touch .verification/attendance-ci.sqlite
+          php be/artisan migrate:fresh --seed --force
+
+      - name: Run PHPUnit and capture its output
+        run: |
+          set -o pipefail
+          php be/artisan test --testdox --colors=never 2>&1 | tee .verification/evidence/phpunit-output.txt
+
+      - name: Run Node.js unit tests and capture their output
+        run: |
+          set -o pipefail
+          node --test --test-reporter=spec .verification/report-white-box.cjs 2>&1 | tee .verification/evidence/node-output.txt
+
+      - name: Run Playwright and capture its output
+        shell: bash
+        run: |
+          set -o pipefail
+          php be/artisan serve --host=127.0.0.1 --port=3001 > .verification/evidence/laravel-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:3001/up
+          npm run test:e2e --prefix fe 2>&1 | tee .verification/evidence/playwright-output.txt
+
+      - name: Render test result screenshots
+        if: always()
+        run: |
+          node .verification/render-test-result.cjs "PHPUnit results" .verification/evidence/phpunit-output.txt .verification/evidence/phpunit-results.png
+          node .verification/render-test-result.cjs "Node.js unit test results" .verification/evidence/node-output.txt .verification/evidence/node-results.png
+          node .verification/render-test-result.cjs "Playwright results" .verification/evidence/playwright-output.txt .verification/evidence/playwright-results.png
+
+      - name: Upload reports, screenshots, and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-attendance-test-evidence
+          path: |
+            .verification/evidence/
+            fe/playwright-report/
+            fe/test-results/

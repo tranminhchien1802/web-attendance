@@ -1,0 +1,12 @@
+
+Running 5 tests using 1 worker
+
+(node:19876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests\auth.spec.js:21:3 › Authentication › TC-AUTH-001 student can sign in (2.0s)
+  ✓  2 tests\auth.spec.js:27:3 › Authentication › TC-AUTH-002 lecturer can sign in (2.0s)
+  ✓  3 tests\auth.spec.js:33:3 › Authentication › TC-AUTH-003 admin can sign in (1.9s)
+  ✓  4 tests\auth.spec.js:39:3 › Authentication › TC-AUTH-004 invalid account shows an error (1.5s)
+  ✓  5 tests\auth.spec.js:49:3 › Authentication › TC-AUTH-005 invalid password shows an error (2.0s)
+
+  5 passed (10.3s)
