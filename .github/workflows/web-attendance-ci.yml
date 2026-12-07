@@ -76,16 +76,38 @@ jobs:
           php be/artisan migrate:fresh --seed --force
 
       - name: Run PHPUnit and capture its output
+        id: phpunit
+        continue-on-error: true
+        shell: bash
         run: |
           set -o pipefail
-          php be/artisan test --testdox --colors=never 2>&1 | tee .verification/evidence/phpunit-output.txt
+          if php be/artisan test --testdox --colors=never 2>&1 | tee .verification/evidence/phpunit-output.txt; then
+            exit 0
+          else
+            result=$?
+            details=$(tail -n 12 .verification/evidence/phpunit-output.txt | paste -sd ' ' - | cut -c1-1500)
+            echo "::error title=PHPUnit suite failed::$details"
+            exit "$result"
+          fi
 
       - name: Run Node.js unit tests and capture their output
+        id: node_tests
+        continue-on-error: true
+        shell: bash
         run: |
           set -o pipefail
-          node --test --test-reporter=spec .verification/report-white-box.cjs 2>&1 | tee .verification/evidence/node-output.txt
+          if node --test --test-reporter=spec .verification/report-white-box.cjs 2>&1 | tee .verification/evidence/node-output.txt; then
+            exit 0
+          else
+            result=$?
+            details=$(tail -n 12 .verification/evidence/node-output.txt | paste -sd ' ' - | cut -c1-1500)
+            echo "::error title=Node.js suite failed::$details"
+            exit "$result"
+          fi
 
       - name: Run Playwright and capture its output
+        id: playwright
+        continue-on-error: true
         shell: bash
         run: |
           set -o pipefail
@@ -93,7 +115,14 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:3001/up
-          npm run test:e2e --prefix fe 2>&1 | tee .verification/evidence/playwright-output.txt
+          if npm run test:e2e --prefix fe 2>&1 | tee .verification/evidence/playwright-output.txt; then
+            exit 0
+          else
+            result=$?
+            details=$(tail -n 12 .verification/evidence/playwright-output.txt | paste -sd ' ' - | cut -c1-1500)
+            echo "::error title=Playwright suite failed::$details"
+            exit "$result"
+          fi
 
       - name: Render test result screenshots
         if: always()
@@ -111,3 +140,10 @@ jobs:
             .verification/evidence/
             fe/playwright-report/
             fe/test-results/
+
+      - name: Mark the workflow failed if any suite failed
+        if: always()
+        run: |
+          if [ "${{ steps.phpunit.outcome }}" != "success" ] || [ "${{ steps.node_tests.outcome }}" != "success" ] || [ "${{ steps.playwright.outcome }}" != "success" ]; then
+            exit 1
+          fi
