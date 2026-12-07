@@ -56,11 +56,11 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          if npm ci --prefix fe --no-audit --no-fund --loglevel verbose 2>&1 | tee .verification/evidence/npm-install.txt; then
+          if npm ci --prefix fe --no-audit --no-fund --legacy-peer-deps --loglevel verbose 2>&1 | tee .verification/evidence/npm-install.txt; then
             exit 0
           else
             result=$?
-            error_line=$(grep -E '^npm (error|ERR!)' .verification/evidence/npm-install.txt | tail -n 1 || true)
+            error_line=$(grep -E '^npm (error|ERR!)' .verification/evidence/npm-install.txt | paste -sd ' ' - | cut -c1-1500 || true)
             if [ -z "$error_line" ]; then error_line=$(tail -n 1 .verification/evidence/npm-install.txt); fi
             echo "::error title=Frontend npm ci failed::$error_line"
             exit "$result"
