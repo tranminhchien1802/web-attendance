@@ -44,11 +44,27 @@ jobs:
           cache: npm
           cache-dependency-path: fe/package-lock.json
 
+      - name: Prepare test evidence folder
+        run: |
+          mkdir -p .verification/evidence
+          rm -f .verification/evidence/*-output.txt .verification/evidence/*-results.png .verification/evidence/npm-install.txt
+
       - name: Install backend dependencies
         run: composer install --working-dir=be --no-interaction --prefer-dist
 
       - name: Install frontend dependencies
-        run: npm ci --prefix fe
+        shell: bash
+        run: |
+          set -o pipefail
+          if npm ci --prefix fe --no-audit --no-fund --loglevel verbose 2>&1 | tee .verification/evidence/npm-install.txt; then
+            exit 0
+          else
+            result=$?
+            error_line=$(grep -E '^npm (error|ERR!)' .verification/evidence/npm-install.txt | tail -n 1 || true)
+            if [ -z "$error_line" ]; then error_line=$(tail -n 1 .verification/evidence/npm-install.txt); fi
+            echo "::error title=Frontend npm ci failed::$error_line"
+            exit "$result"
+          fi
 
       - name: Install Playwright Chromium
         run: npm exec --prefix fe -- playwright install --with-deps chromium
@@ -82,9 +98,9 @@ jobs:
       - name: Render test result screenshots
         if: always()
         run: |
-          node .verification/render-test-result.cjs "PHPUnit results" .verification/evidence/phpunit-output.txt .verification/evidence/phpunit-results.png
-          node .verification/render-test-result.cjs "Node.js unit test results" .verification/evidence/node-output.txt .verification/evidence/node-results.png
-          node .verification/render-test-result.cjs "Playwright results" .verification/evidence/playwright-output.txt .verification/evidence/playwright-results.png
+          if [ -f .verification/evidence/phpunit-output.txt ]; then node .verification/render-test-result.cjs "PHPUnit results" .verification/evidence/phpunit-output.txt .verification/evidence/phpunit-results.png; fi
+          if [ -f .verification/evidence/node-output.txt ]; then node .verification/render-test-result.cjs "Node.js unit test results" .verification/evidence/node-output.txt .verification/evidence/node-results.png; fi
+          if [ -f .verification/evidence/playwright-output.txt ]; then node .verification/render-test-result.cjs "Playwright results" .verification/evidence/playwright-output.txt .verification/evidence/playwright-results.png; fi
 
       - name: Upload reports, screenshots, and browser evidence
         if: always()
