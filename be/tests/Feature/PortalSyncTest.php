@@ -37,24 +37,45 @@ class PortalSyncTest extends TestCase
 
         $this->api($teacher, 'POST', "$lessonPath/qr", ['duration' => 5])->assertNoContent();
         $oldToken = $this->classFor($teacher)['lessons'][0]['qr']['token'];
-        $this->api($teacher, 'POST', "$lessonPath/qr", ['duration' => 5])->assertNoContent();
+        $this->api($teacher, 'POST', "$lessonPath/qr", [
+            'duration' => 5, 'reference' => ['latitude' => 10.850000, 'longitude' => 106.770000],
+        ])->assertNoContent();
         $token = $this->classFor($teacher)['lessons'][0]['qr']['token'];
         $this->assertNotSame($oldToken, $token);
         $checkIn = '/api/portal/attendance/check-in';
-        $this->api($student, 'POST', $checkIn, ['token' => $oldToken])->assertUnprocessable();
+        $position = ['latitude' => 10.850100, 'longitude' => 106.770000, 'accuracy' => 14.5];
+        $this->api($student, 'POST', $checkIn, ['token' => $oldToken, 'location' => $position])->assertUnprocessable();
         $this->assertNull($this->classFor($student)['lessons'][0]['qr']);
-        $this->api($student, 'POST', $checkIn, ['token' => $token])->assertOk()->assertJsonPath('duplicate', false);
-        $this->api($student, 'POST', $checkIn, ['token' => $token])->assertOk()->assertJsonPath('duplicate', true);
+        $this->api($student, 'POST', $checkIn, ['token' => $token])->assertUnprocessable()->assertJsonValidationErrors('location');
+        $this->api($student, 'POST', $checkIn, ['token' => $token, 'location' => [...$position, 'latitude' => 91]])
+            ->assertUnprocessable()->assertJsonValidationErrors('location.latitude');
+        $this->api($student, 'POST', $checkIn, ['token' => $token, 'location' => $position])->assertOk()->assertJsonPath('duplicate', false);
+        $firstLocation = $this->classFor($teacher)['lessons'][0]['attendanceLocations']['20124001'];
+        $this->assertEquals($position, array_intersect_key($firstLocation, $position));
+        $this->assertSame(11, $firstLocation['distance']);
+        $this->assertGreaterThan(0, $firstLocation['recordedAt']);
+        $this->api($student, 'POST', $checkIn, ['token' => $token, 'location' => [...$position, 'latitude' => 20]])
+            ->assertOk()->assertJsonPath('duplicate', true);
+        $this->assertSame($firstLocation, $this->classFor($teacher)['lessons'][0]['attendanceLocations']['20124001']);
 
-        $this->api($teacher, 'PATCH', "$lessonPath/attendance", ['periods' => 3, 'records' => ['20124002' => 'excused']])->assertNoContent();
+        $this->api($teacher, 'PATCH', "$lessonPath/attendance", [
+            'periods' => 3, 'records' => ['20124002' => 'excused'], 'notes' => ['20124001' => 'Đã quét QR', '20124002' => 'Có đơn'],
+        ])->assertNoContent();
         $marks = $this->classFor($teacher)['lessons'][0];
         $this->assertSame('present', $marks['records']['20124001']);
         $this->assertSame('excused', $marks['records']['20124002']);
         $this->assertSame(3, $marks['periods']);
+        $this->assertSame('Có đơn', $marks['attendanceNotes']['20124002']);
+        $this->assertDatabaseHas('attendance_logs', ['lesson_id' => $lesson['id'], 'note' => 'Đã quét QR', 'method' => 'qr']);
+        $this->api($teacher, 'PATCH', "$lessonPath/attendance", ['periods' => 3, 'records' => [], 'notes' => ['20124001' => '']])->assertNoContent();
+        $this->assertArrayNotHasKey('20124001', $this->classFor($teacher)['lessons'][0]['attendanceNotes']);
+        $this->assertEmpty($this->classFor($student)['lessons'][0]['attendanceNotes']);
         $this->assertSame(['20124001' => 'present'], $this->classFor($student)['lessons'][0]['records']);
+        $this->assertArrayNotHasKey('attendanceLocations', $this->classFor($student)['lessons'][0]);
+        $this->assertSame($firstLocation, $this->classFor($teacher)['lessons'][0]['attendanceLocations']['20124001']);
 
         $this->api($teacher, 'DELETE', "$lessonPath/qr", ['token' => $token])->assertNoContent();
-        $this->api($student, 'POST', $checkIn, ['token' => $token])->assertUnprocessable();
+        $this->api($student, 'POST', $checkIn, ['token' => $token, 'location' => $position])->assertUnprocessable();
         $this->assertDatabaseCount('attendance_logs', 2);
 
         $journalBody = ['lessonId' => $lesson['id'], 'topic' => 'Buổi thực hành', 'content' => 'Nội dung', 'homework' => 'Bài tập', 'notes' => 'Ghi chú', 'periods' => 3];
@@ -64,6 +85,19 @@ class PortalSyncTest extends TestCase
         $this->assertSame('Đã chỉnh sửa', $this->classFor($teacher)['lessons'][0]['journal']['topic']);
         $this->assertSame('Bài tập', $this->classFor($teacher)['lessons'][0]['journal']['homework']);
         $this->assertNull($this->classFor($student)['lessons'][0]['journal']);
+        $this->assertNull($this->classFor($teacher)['lessons'][0]['journal']['theoryPeriods']);
+        $this->api($teacher, 'PATCH', "/api/portal/journals/$journal", [
+            ...$journalBody, 'theoryPeriods' => 1, 'practicePeriods' => 1,
+        ])->assertUnprocessable();
+        $this->api($teacher, 'PATCH', "/api/portal/journals/$journal", [
+            ...$journalBody, 'theoryPeriods' => 0, 'practicePeriods' => 3,
+        ])->assertOk();
+        $this->api($teacher, 'PATCH', "/api/portal/journals/$journal", $journalBody)->assertOk();
+        $split = $this->classFor($teacher)['lessons'][0]['journal'];
+        $this->assertSame(0, $split['theoryPeriods']);
+        $this->assertSame(3, $split['practicePeriods']);
+        $this->api($teacher, 'PATCH', "/api/portal/journals/$journal", [...$journalBody, 'periods' => 2])->assertOk();
+        $this->assertNull($this->classFor($teacher)['lessons'][0]['journal']['practicePeriods']);
         $this->api($teacher, 'DELETE', "/api/portal/journals/$journal")->assertNoContent();
         $this->assertNull($this->classFor($teacher)['lessons'][0]['journal']);
 
@@ -89,11 +123,41 @@ class PortalSyncTest extends TestCase
         $this->api($teacher, 'POST', '/api/portal/lessons/'.$lesson['id'].'/qr', ['duration' => 1])->assertNoContent();
         $token = $this->classFor($teacher)['lessons'][0]['qr']['token'];
         $this->travel(2)->minutes();
-        $this->api($student, 'POST', '/api/portal/attendance/check-in', ['token' => $token])->assertUnprocessable();
+        $this->api($student, 'POST', '/api/portal/attendance/check-in', [
+            'token' => $token, 'location' => ['latitude' => 0, 'longitude' => 0, 'accuracy' => 12],
+        ])->assertUnprocessable();
 
         DB::table('lessons')->where('id', $lesson['id'])->update(['status' => 'cancelled']);
         $this->assertNotContains($lesson['id'], array_column($this->classFor($student)['lessons'], 'id'));
         $this->api($teacher, 'POST', '/api/portal/lessons/'.$lesson['id'].'/qr', ['duration' => 1])->assertNotFound();
+    }
+
+    public function test_journal_import_is_scoped_and_rolls_back_the_entire_batch_on_conflict(): void
+    {
+        $this->seed();
+        $teacher = $this->login('teacher');
+        $course = $this->classFor($teacher);
+        [$first, $second] = $course['lessons'];
+        $import = '/api/portal/classes/WEB-01/journals/import';
+        $entry = ['row' => 6, 'lessonId' => $first['id'], 'journalId' => null, 'topic' => 'Thực hành',
+            'content' => 'Buổi đầu', 'periods' => 3, 'headcount' => 0, 'confirmed' => true];
+        $other = [...$entry, 'row' => 7, 'lessonId' => $second['id'], 'theoryPeriods' => 2, 'practicePeriods' => 1];
+        $this->api($teacher, 'POST', $import, ['rows' => [$entry, [...$other, 'periods' => 2]]])->assertUnprocessable();
+        $this->assertDatabaseCount('teaching_journals', 0);
+        $this->api($teacher, 'POST', $import, ['rows' => [$entry, $other]])->assertNoContent();
+        $lessons = $this->classFor($teacher)['lessons'];
+        $this->assertSame(0, $lessons[0]['journal']['headcount']);
+        $this->assertTrue($lessons[0]['journal']['confirmed']);
+        $this->assertSame(2, $lessons[1]['journal']['theoryPeriods']);
+        $this->assertSame(1, $lessons[1]['journal']['practicePeriods']);
+        $update = [...$entry, 'journalId' => $lessons[0]['journal']['id'], 'topic' => 'Đã sửa'];
+        $this->api($teacher, 'POST', $import, ['rows' => [$update, $other]])->assertConflict();
+        $this->assertSame('Thực hành', $this->classFor($teacher)['lessons'][0]['journal']['topic']);
+        $this->api($teacher, 'POST', $import, ['rows' => [$update, $update]])->assertUnprocessable();
+        $this->api($teacher, 'POST', '/api/portal/classes/CSDL-02/journals/import', ['rows' => [$update]])->assertUnprocessable();
+        $this->api($this->login('teacher2'), 'POST', $import, ['rows' => [$update]])->assertNotFound();
+        $this->api($teacher, 'POST', $import, ['rows' => [$update]])->assertNoContent();
+        $this->assertSame('Đã sửa', $this->classFor($teacher)['lessons'][0]['journal']['topic']);
     }
 
     private function login(string $name): string

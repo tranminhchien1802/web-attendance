@@ -1,79 +1,138 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, ClipboardCheck, Copy, Download, Info, LockKeyhole, QrCode, RefreshCw, Save, Search, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, ClipboardCheck, Download, MapPin, QrCode, Save, Search, Upload } from "lucide-react";
 import { RoleGate } from "@/components/RoleGate";
-import { usePortalData } from "./PortalDataProvider";
 import { ActionButton, EmptyState, useToast } from "@/components/ui/PortalUI";
-import { closeQrSession, createQrAttendanceSession, getLessonTime, getNextLesson, portalError, saveClassAttendance, type AttendanceStatus, type Lesson, type PortalClass } from "@/lib/portalData";
+import { attendanceColumns, attendanceForm, fold, previewAttendance, statusLabels, type AttendanceEntry } from "@/lib/classSheets";
+import { downloadClassForm } from "@/lib/classWorkbook";
+import { getLessonTime, getNextLesson, portalError, saveClassAttendance, type AttendanceLocation, type AttendanceStatus, type Lesson, type PortalClass } from "@/lib/portalData";
 import { useUnsavedChanges } from "@/lib/usePortalData";
-import { exportAttendanceXlsx } from "@/lib/exportAttendanceXlsx";
 import { formatDate } from "@/lib/presentation";
+import { usePortalData } from "./PortalDataProvider";
 import { PortalSubpage } from "./PortalSubpage";
-import { QrCode as QrImage } from "./QrCode";
-const options: { value: AttendanceStatus; label: string }[] = [{ value: "present", label: "Có mặt" }, { value: "late", label: "Đi muộn" }, { value: "absent", label: "Vắng" }, { value: "excused", label: "Có phép" }];
-function StatusChoices({ value, onChange, disabled }: { value?: AttendanceStatus; onChange: (value: AttendanceStatus) => void; disabled: boolean }) { return <div className="plt-status-buttons">{options.map(option => <button type="button" disabled={disabled} key={option.value} className={option.value} aria-pressed={value === option.value} onClick={() => onChange(option.value)}>{value === option.value && <Check size={11} className="mr-1 inline" />}{option.label}</button>)}</div>; }
+import { AttendanceQr } from "./AttendanceQr";
+import { ClassImport } from "./ClassImport";
+
 function AttendanceContent({ classId }: { classId: string }) {
-  const { courses } = usePortalData();
-  const [selectedId, setSelectedId] = useState("");
+  const { courses } = usePortalData(), router = useRouter();
+  const [selected, setSelected] = useState("");
   const course = courses.find(item => item.id.toLowerCase() === classId.toLowerCase());
-  const lesson = course && (course.lessons.find(item => item.id === selectedId) ?? getNextLesson(course));
-  if (!course || !lesson) {
-    return <PortalSubpage title="Điểm danh buổi học" description="Chọn lớp có lịch giảng dạy để mở điểm danh."><div className="plt-panel">
-      <EmptyState title={course ? "Lớp chưa có lịch" : "Không tìm thấy lớp được phân công"} description="Kiểm tra danh sách lớp và lịch giảng dạy." />
-    </div></PortalSubpage>;
-  }
-  return <LessonAttendance key={lesson.id} course={course} lesson={lesson} onSelect={setSelectedId} />;
+  const lesson = course && (course.lessons.find(item => item.id === selected) ?? getNextLesson(course));
+  const changeClass = (id: string) => router.push("/teacher/classes/" + encodeURIComponent(id) + "/attendance");
+  if (!course || !lesson) return <PortalSubpage title="Điểm danh" description="">
+    <label className="plt-field">Lớp học phần<select value={course?.id ?? ""} onChange={e => changeClass(e.target.value)}><option value="" disabled>Chọn lớp</option>
+      {courses.map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></label>
+    <EmptyState title={course ? "Lớp chưa có buổi học" : "Không tìm thấy lớp được phân công"} description="Chọn lớp có lịch giảng dạy để mở bảng điểm danh." />
+  </PortalSubpage>;
+  return <LessonAttendance key={lesson.id} course={course} lesson={lesson} changeClass={changeClass} changeLesson={setSelected} />;
 }
 
-function LessonAttendance({ course, lesson, onSelect }: { course: PortalClass; lesson: Lesson; onSelect: (id: string) => void }) {
-  const { refresh } = usePortalData();
-  const toast = useToast();
-  const [draft, setDraft] = useState<Record<string, AttendanceStatus>>({});
-  const [periodDraft, setPeriodDraft] = useState<string>();
-  const [duration, setDuration] = useState(10), [search, setSearch] = useState(""), [filter, setFilter] = useState("all");
-  const [now, setNow] = useState(Date.now()), [saved, setSaved] = useState(false), [busy, setBusy] = useState(false);
-  const { roster } = course;
-  const { date, qr: session, records } = lesson;
-  const periods = periodDraft ?? String(lesson.periods), marks = { ...records, ...draft };
-  const dirty = Object.keys(draft).some(id => draft[id] !== records[id]) || periods !== String(lesson.periods);
+const statuses = Object.keys(statusLabels) as AttendanceStatus[];
+const locationTime = new Intl.DateTimeFormat("vi-VN", {
+  timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+});
+const metres = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+
+function CheckInLocation({ location }: { location?: AttendanceLocation }) {
+  if (!location) return <span>Chưa ghi vị trí</span>;
+  const coordinates = location.latitude.toFixed(6) + ", " + location.longitude.toFixed(6);
+  const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(coordinates);
+  return <>
+    <a href={map} target="_blank" rel="noreferrer" title="Mở tọa độ trên Google Maps"><MapPin size={14} />{coordinates}</a>
+    <span>Độ chính xác ±{metres.format(location.accuracy)} m</span>
+    {location.distance !== null && <span>Cách mốc lớp {metres.format(location.distance)} m</span>}
+    <time dateTime={new Date(location.recordedAt).toISOString()}>{locationTime.format(location.recordedAt)}</time>
+  </>;
+}
+
+function LessonAttendance({ course, lesson, changeClass, changeLesson }: {
+  course: PortalClass; lesson: Lesson; changeClass: (id: string) => void; changeLesson: (id: string) => void;
+}) {
+  const { courses, refresh } = usePortalData(), toast = useToast();
+  const [draft, setDraft] = useState<Record<string, AttendanceStatus>>({}), [notes, setNotes] = useState<Record<string, string>>({});
+  const [periodDraft, setPeriods] = useState<string>(), [search, setSearch] = useState(""), [filter, setFilter] = useState("all");
+  const [dialog, setDialog] = useState<"import" | "qr" | null>(null), [busy, setBusy] = useState(false);
+  const periods = periodDraft ?? String(lesson.periods);
+  const baseNotes = lesson.attendanceNotes ?? {};
+  const marks = { ...lesson.records, ...draft }, shownNotes = { ...baseNotes, ...notes };
+  const changedMarks = Object.fromEntries(Object.entries(draft).filter(([id, value]) => value !== lesson.records[id]));
+  const changedNotes = Object.fromEntries(Object.entries(notes).filter(([id, value]) => value !== (baseNotes[id] ?? "")));
+  const dirty = !!(Object.keys(changedMarks).length || Object.keys(changedNotes).length || Number(periods) !== lesson.periods);
   useUnsavedChanges(dirty);
-  useEffect(() => {
-    const tick = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(tick);
-  }, []);
-  const seconds = session ? Math.max(0, Math.ceil((session.expiresAt - now) / 1000)) : 0, closed = !session || session.closed || seconds <= 0, warning = !closed && seconds <= 60;
-  const fraction = session ? Math.min(1, Math.max(0, (session.expiresAt - now) / Math.max(1, session.expiresAt - session.createdAt))) : 0;
-  const counts = { present: roster.filter(row => marks[row.id] === "present" || marks[row.id] === "late").length, absent: roster.filter(row => marks[row.id] === "absent").length, excused: roster.filter(row => marks[row.id] === "excused").length };
-  const filtered = roster.filter(row => (row.fullName + row.studentId).toLocaleLowerCase("vi").includes(search.toLocaleLowerCase("vi")) && (filter === "all" || (filter === "unmarked" ? !marks[row.id] : marks[row.id] === filter)));
-  const change = (id: string, status: AttendanceStatus) => { setDraft(old => ({ ...old, [id]: status })); setSaved(false); };
-  async function update(action: () => Promise<void>, fallback: string) {
+  const validPeriods = /^\d+$/.test(periods) && Number(periods) >= 1 && Number(periods) <= 20;
+  const missingStatus = course.roster.find(student => shownNotes[student.id] && !marks[student.id]);
+  const canSave = dirty && validPeriods && !missingStatus && !busy;
+  async function save() {
+    if (!canSave) return;
     setBusy(true);
     try {
-      await action();
-      await refresh();
-    } catch (error) {
-      toast(portalError(error, fallback), "error");
-    } finally {
-      setBusy(false);
-    }
+      await saveClassAttendance(lesson.id, changedMarks, Number(periods), changedNotes);
+      await refresh(); setDraft({}); setNotes({}); setPeriods(undefined); toast("Đã lưu điểm danh.");
+    } catch (error) { toast(portalError(error, "Không lưu được điểm danh."), "error"); }
+    finally { setBusy(false); }
   }
-  const save = () => update(async () => {
-    await saveClassAttendance(lesson.id, draft, Number(periods));
-    setDraft({});
-    setPeriodDraft(undefined);
-    setSaved(true);
-    toast("Đã lưu điểm danh · " + course.code + " · " + formatDate(date));
-  }, "Không lưu được điểm danh.");
-  const create = () => update(async () => {
-    await createQrAttendanceSession(lesson.id, duration);
-    setNow(Date.now());
-    toast("Đã mở phiên QR. Mã trước của buổi này hết hiệu lực.");
-  }, "Không tạo được mã QR.");
-  const close = () => session && update(async () => {
-    await closeQrSession(lesson.id, session.token);
-    toast("Đã đóng phiên điểm danh QR.");
-  }, "Không đóng được phiên QR.");
-  const download = () => { try { exportAttendanceXlsx(course.name, course.code, date, roster.map(student => ({ ...student, status: marks[student.id] }))); toast(dirty ? "Đã xuất bảng đang xem, gồm thay đổi chưa lưu." : "Đã chuẩn bị file điểm danh Excel."); } catch { toast("Không xuất được báo cáo.", "error"); } };
-  return <PortalSubpage title="Điểm danh buổi học" description={course.name + " · " + course.code + " · Phòng " + lesson.room} actions={<ActionButton variant="secondary" onClick={download}><Download size={16} />Xuất Excel</ActionButton>}><div className="plt-stack"><section className="plt-panel"><div className="plt-toolbar mb-0"><label className="plt-field">Buổi điểm danh<select value={lesson.id} disabled={busy} onChange={e => { if (!dirty || window.confirm("Bạn có thay đổi chưa lưu. Đổi buổi điểm danh?")) onSelect(e.target.value); }}>{course.lessons.map(slot => <option key={slot.id} value={slot.id}>{formatDate(slot.date)} · {getLessonTime(slot)} · {slot.room}</option>)}</select></label><label className="plt-field">Số tiết buổi học<input type="number" min="1" max="20" value={periods} disabled={busy} onChange={e => setPeriodDraft(e.target.value)} /></label><div className="ml-auto flex flex-wrap gap-2"><span className="plt-pill plt-pill-success">Có mặt {counts.present}/{roster.length}</span><span className="plt-pill plt-pill-danger">Vắng {counts.absent}</span><span className="plt-pill plt-pill-warning">Có phép {counts.excused}</span></div></div></section><section className="plt-qr-panel"><div><span className={`plt-pill ${closed ? "plt-pill-neutral" : warning ? "plt-pill-warning" : "plt-pill-success"}`}><span className="h-1.5 w-1.5 rounded-full bg-current" />{!session ? "Chưa mở phiên" : session.closed ? "Phiên đã đóng" : seconds <= 0 ? "Mã đã hết hạn" : warning ? "Sắp hết hạn" : "Đang mở điểm danh"}</span><h2>Một mã QR cho buổi học</h2><p>Sinh viên nhập mã để ghi nhận có mặt. Bạn có thể điều chỉnh kết quả ngay trong danh sách bên dưới.</p>{session && <div className="plt-qr-token">{session.token}</div>}<div className="plt-qr-controls"><select className="plt-input" style={{ width: 125 }} aria-label="Thời hạn mã QR" value={duration} onChange={e => setDuration(Number(e.target.value))}>{[1, 5, 10, 15].map(n => <option key={n} value={n}>{n} phút</option>)}</select><ActionButton onClick={create} disabled={busy}>{session ? <RefreshCw size={15} /> : <QrCode size={15} />}{session ? "Tạo lại mã" : "Tạo mã QR"}</ActionButton>{session && !closed && <ActionButton variant="secondary" onClick={close} disabled={busy}><LockKeyhole size={14} />Đóng phiên</ActionButton>}</div>{session && !closed && <button className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#49439c]" onClick={() => { navigator.clipboard.writeText(session.token).then(() => toast("Đã sao chép mã QR.")).catch(() => toast("Không sao chép được. Bạn có thể chọn mã để sao chép thủ công.", "error")); }}><Copy size={12} />Sao chép mã</button>}</div><div className="plt-qr-visual">{session ? <><div className={`plt-qr-clock ${warning ? "is-warning" : ""} ${closed ? "is-closed" : ""}`}><svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="104" /><circle cx="110" cy="110" r="104" strokeDasharray="653.45" strokeDashoffset={653.45 * (1 - fraction)} /></svg><div className="plt-qr-code"><QrImage value={session.token} size={178} /></div>{closed && <span className="absolute rounded-lg bg-white px-3 py-2 text-xs font-semibold text-slate-500">{session.closed ? "Đã đóng" : "Hết hạn"}</span>}</div><span className="plt-qr-timer">{closed ? "Tạo mã mới để tiếp tục" : String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0") + " còn lại"}</span></> : <div className="plt-qr-placeholder"><QrCode size={100} strokeWidth={1} /></div>}</div></section><section className="plt-panel"><div className="plt-panel-heading"><div><span className="plt-eyebrow">ĐIỂM DANH</span><h2>Danh sách sinh viên</h2></div><span className="plt-count-label flex items-center gap-1"><Users size={13} />{roster.length} sinh viên</span></div><div className="plt-toolbar"><label className="plt-search"><Search size={16} /><input aria-label="Tìm sinh viên" placeholder="Tìm theo tên hoặc mã sinh viên…" value={search} onChange={e => setSearch(e.target.value)} /></label><select className="plt-input" style={{ width: 165 }} aria-label="Lọc điểm danh" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option><option value="present">Có mặt</option><option value="absent">Vắng</option><option value="excused">Có phép</option><option value="late">Đi muộn</option><option value="unmarked">Chưa điểm danh</option></select><ActionButton variant="secondary" disabled={busy} onClick={() => { setDraft(Object.fromEntries(roster.map(row => [row.id, "present" as const]))); setSaved(false); }}><ClipboardCheck size={14} />Tất cả có mặt</ActionButton></div><div className="plt-table-scroll plt-desktop-roster"><table className="plt-table"><thead><tr><th>Mã sinh viên</th><th>Họ và tên</th><th>Email</th><th>Trạng thái</th></tr></thead><tbody>{filtered.map(student => <tr key={student.id} className={marks[student.id] === "present" && !draft[student.id] ? "is-updated" : ""}><td>{student.studentId}</td><td><strong>{student.fullName}</strong></td><td>{student.email}</td><td><StatusChoices disabled={busy} value={marks[student.id]} onChange={value => change(student.id, value)} /></td></tr>)}</tbody></table></div><div className="plt-mobile-roster">{filtered.map(student => <article key={student.id}><header><div><strong>{student.fullName}</strong><small>{student.studentId}</small></div><span className="plt-avatar">{student.fullName.split(" ").slice(-2).map(p => p[0]).join("")}</span></header><StatusChoices disabled={busy} value={marks[student.id]} onChange={value => change(student.id, value)} /></article>)}</div>{!filtered.length && <EmptyState kind="search" title="Không có sinh viên phù hợp" description="Thay đổi bộ lọc hoặc từ khóa để xem danh sách." />}<div className="plt-attendance-save mt-4"><p className="plt-info-strip"><Info size={13} />{dirty ? "Có thay đổi chưa lưu." : saved ? "Kết quả đã được lưu." : "Thay đổi trạng thái rồi lưu để cập nhật kết quả."}</p><ActionButton onClick={save} success={saved} disabled={busy || !dirty || !Number.isInteger(Number(periods)) || Number(periods) < 1 || Number(periods) > 20}><Save size={15} />{saved && !dirty ? "Đã lưu điểm danh" : "Lưu điểm danh"}</ActionButton></div></section></div></PortalSubpage>;
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if (!dialog && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); void save(); }
+    };
+    window.addEventListener("keydown", shortcut); return () => window.removeEventListener("keydown", shortcut);
+  });
+  const confirmSwitch = () => !dirty || window.confirm("Bỏ các thay đổi chưa lưu để chuyển bảng điểm danh?");
+  const context = course.code + " · " + formatDate(lesson.date) + " · " + getLessonTime(lesson);
+  const count = (status: AttendanceStatus) => course.roster.filter(student => marks[student.id] === status).length;
+  const visible = course.roster.map((student, index) => ({ student, stt: index + 1 })).filter(({ student }) =>
+    fold(student.studentId + " " + student.fullName).includes(fold(search)) && (filter === "all" || (marks[student.id] ?? "unmarked") === filter));
+  function applyImport(rows: AttendanceEntry[]) {
+    setDraft(old => ({ ...old, ...Object.fromEntries(rows.map(row => [row.id, row.status])) }));
+    setNotes(old => ({ ...old, ...Object.fromEntries(rows.map(row => [row.id, row.note])) }));
+    toast("Đã áp dụng " + rows.length + " dòng vào bảng. Bấm Lưu để ghi nhận.", "info");
+  }
+  return <PortalSubpage title="Điểm danh" description={course.name + " · Phòng " + lesson.room}>
+    <section className="work-panel">
+      <div className="work-toolbar">
+        <label className="plt-field">Lớp học phần<select disabled={busy} value={course.id} onChange={e => { if (confirmSwitch()) changeClass(e.target.value); }}>
+          {courses.map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></label>
+        <label className="plt-field">Ngày / Buổi học<select disabled={busy} value={lesson.id} onChange={e => { if (confirmSwitch()) changeLesson(e.target.value); }}>
+          {course.lessons.map((slot, i) => <option key={slot.id} value={slot.id}>Buổi {i + 1} · {formatDate(slot.date)} · {getLessonTime(slot)}</option>)}</select></label>
+        <label className="plt-field">Tìm sinh viên<span className="work-search"><Search size={15} /><input type="search" aria-label="Tìm sinh viên" placeholder="MSSV hoặc họ tên" value={search} onChange={e => setSearch(e.target.value)} /></span></label>
+        <div className="work-actions">
+          <ActionButton variant="secondary" disabled={busy} onClick={() => setDialog("import")}><Upload size={15} />Nhập Excel</ActionButton>
+          <ActionButton variant="secondary" onClick={() => downloadClassForm(attendanceForm(course, lesson, marks, shownNotes)).catch(() => toast("Không xuất được Excel.", "error"))}><Download size={15} />Xuất Excel</ActionButton>
+          <ActionButton title="Lưu điểm danh (Ctrl/Cmd + S)" disabled={!canSave} busy={busy} onClick={save}><Save size={15} />Lưu</ActionButton>
+        </div>
+      </div>
+      <div className="work-summary" aria-label="Thống kê toàn lớp">
+        <span>Tổng sĩ số <b>{course.roster.length}</b></span><span className="count-present">Có mặt <b>{count("present")}</b></span>
+        <span className="count-absent">Vắng <b>{count("excused") + count("absent")}</b></span><span className="count-late">Trễ <b>{count("late")}</b></span>
+        <span className="work-save-state" role="status">{dirty ? "Có thay đổi chưa lưu" : "Đã đồng bộ"}</span>
+      </div>
+      <div className="work-table-tools">
+        <ActionButton variant="secondary" disabled={busy || !course.roster.length} onClick={() => setDraft(Object.fromEntries(course.roster.map(s => [s.id, "present"])))}>
+          <ClipboardCheck size={16} />Đánh dấu tất cả có mặt</ActionButton>
+        <select aria-label="Lọc điểm danh" className="work-select" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Tất cả trạng thái</option>
+          {statuses.map(status => <option key={status} value={status}>{statusLabels[status]}</option>)}<option value="unmarked">Chưa điểm danh</option></select>
+        <label className="work-periods">Số tiết<input type="number" min="1" max="20" aria-invalid={!validPeriods} value={periods} disabled={busy} onChange={e => setPeriods(e.target.value)} /></label>
+        <ActionButton variant="ghost" disabled={busy} onClick={() => setDialog("qr")}><QrCode size={16} />Điểm danh QR</ActionButton>
+      </div>
+      {!validPeriods && <p role="alert" className="sheet-error">Số tiết phải là số nguyên từ 1 đến 20.</p>}
+      {missingStatus && <p role="status" className="sheet-error">Chọn trạng thái cho {missingStatus.fullName} để lưu ghi chú.</p>}
+      <div className="work-scroll"><table className="work-table attendance-grid"><thead><tr>{attendanceColumns.map(name => <th key={name}>{name}</th>)}<th>Vị trí điểm danh</th></tr></thead>
+        <tbody>{visible.map(({ student, stt }) => <tr key={student.id}><td className="cell-stt">{stt}</td><td className="cell-id">{student.studentId}</td>
+          <td className="cell-name">{student.fullName}</td><td className="cell-mark"><div className="work-statuses" role="group" aria-label={"Trạng thái " + student.fullName}>
+            {statuses.map(status => <button key={status} type="button" disabled={busy} className={"mark-" + status} aria-pressed={marks[student.id] === status}
+              onClick={() => setDraft(old => ({ ...old, [student.id]: status }))}>{marks[student.id] === status && <Check size={12} />}{statusLabels[status]}</button>)}
+          </div></td><td className="cell-note"><input aria-label={"Ghi chú " + student.fullName} maxLength={255} value={shownNotes[student.id] ?? ""} disabled={busy}
+            placeholder="Ghi chú…" onChange={e => setNotes(old => ({ ...old, [student.id]: e.target.value }))} /></td>
+          <td className="cell-location"><CheckInLocation location={lesson.attendanceLocations?.[student.id]} /></td></tr>)}</tbody>
+      </table></div>
+      {!visible.length && <EmptyState kind="search" title={course.roster.length ? "Không tìm thấy sinh viên" : "Lớp chưa có sinh viên"} description={course.roster.length ? "Thử đổi từ khóa hoặc bộ lọc trạng thái." : "Danh sách sẽ hiển thị khi sinh viên được xếp vào lớp."} />}
+    </section>
+    {dialog === "import" && <ClassImport title="Nhập điểm danh" context={context} template={attendanceForm(course, lesson, marks, shownNotes, true)}
+      validate={rows => previewAttendance(rows, course)} onApply={applyImport} onClose={() => setDialog(null)} submitLabel="Áp dụng vào bảng" />}
+    {dialog === "qr" && <AttendanceQr lesson={lesson} context={context} close={() => setDialog(null)} />}
+  </PortalSubpage>;
 }
-export function ClassAttendance({ classId }: { classId: string }) { return <RoleGate role="teacher"><AttendanceContent classId={classId} /></RoleGate>; }
+export function ClassAttendance({ classId }: { classId: string }) {
+  return <RoleGate role="teacher"><AttendanceContent classId={classId} /></RoleGate>;
+}

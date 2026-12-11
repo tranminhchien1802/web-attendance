@@ -1,0 +1,4442 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "7ad82224-0d30-4002-82a9-4bf74be596dc",
+        "name": "Setup: reset test data",
+        "request": {
+          "url": {
+            "path": [
+              "test",
+              "reset"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "method": "POST",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "1c9361cf-bdcf-4d0b-bb08-050fcf52a825",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"data reset\", () => pm.response.to.have.status(200));"
+              ],
+              "_lastExecutionId": "d6824d10-691f-4e48-8cbb-b4c54e9fba72"
+            }
+          }
+        ]
+      },
+      {
+        "id": "2e896d7b-b4d8-4755-834c-b1898cc06a0f",
+        "name": "TC-API-01 login customer01 -> 200, token",
+        "request": {
+          "url": {
+            "path": [
+              "login"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"username\": \"customer01\",\n  \"password\": \"MiniBank01\"\n}"
+          },
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "d24d3bcc-8f46-4f2c-86be-6050ab3a24d9",
+              "type": "text/javascript",
+              "exec": [
+                "// REQ-01: correct username and password",
+                "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                "const body = pm.response.json();",
+                "pm.test(\"returns a token\", () => pm.expect(body.token).to.be.a(\"string\").and.not.empty);",
+                "pm.test(\"customer is C01\", () => pm.expect(body.customerId).to.eql(\"C01\"));",
+                "pm.collectionVariables.set(\"token\", body.token);"
+              ],
+              "_lastExecutionId": "2857afb0-cc42-4bb2-aedb-422659303f07"
+            }
+          }
+        ]
+      },
+      {
+        "id": "b1a9caea-4f35-471a-88d0-d0c26f030be7",
+        "name": "TC-API-06 Account list",
+        "request": {
+          "url": {
+            "path": [
+              "accounts"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "{{token}}",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "576eafab-e6ab-44f8-a066-4cab1a36bfed",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                "const body = pm.response.json();",
+                "pm.test(\"a single account\", () => pm.expect(body.accounts).to.have.lengthOf(1));",
+                "pm.test(\"account number\", () => pm.expect(body.accounts[0].number).to.eql(\"1000000001\"));",
+                "pm.test(\"opening balance\", () => pm.expect(body.accounts[0].balance).to.eql(10000000));",
+                "pm.test(\"remaining limit\", () => pm.expect(body.remainingDailyLimit).to.eql(50000000));",
+                "pm.test(\"under 500 ms\", () => pm.expect(pm.response.responseTime).to.be.below(500));"
+              ],
+              "_lastExecutionId": "d7168a0f-dffe-4167-9da2-6db017e9463f"
+            }
+          }
+        ]
+      },
+      {
+        "id": "838f65b4-26fc-45f3-b807-f7385543b292",
+        "name": "TC-API-07 Accounts require authentication",
+        "request": {
+          "url": {
+            "path": [
+              "accounts"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "02ba3442-0136-4b14-9093-41d3742a61b8",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                "const body = pm.response.json();",
+                "pm.test(\"error code\", () => pm.expect(body.code).to.eql(\"E003\"));"
+              ],
+              "_lastExecutionId": "f1a078b9-6dd6-4e1e-b7db-769268adf8fd"
+            }
+          }
+        ]
+      },
+      {
+        "id": "478a3538-1243-49bd-a07d-0630ef6354c8",
+        "name": "Fixture Create draft",
+        "request": {
+          "url": {
+            "path": [
+              "transfers"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": 2000000,\n  \"content\": \"W13 transfer\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "{{token}}",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "1207da63-f5e0-43b6-a2e6-5f13bec69d1e",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                "const body = pm.response.json();",
+                "pm.test(\"Draft state\", () => pm.expect(body.status).to.eql(\"Draft\"));",
+                "pm.test(\"no fee\", () => pm.expect(body.fee).to.eql(0));",
+                "pm.test(\"receiver\", () => pm.expect(body.receiverName).to.eql(\"TRAN THI BINH\"));",
+                "pm.test(\"transfer ID returned\", () => pm.expect(body.id).to.match(/^T\\d+$/));",
+                "pm.collectionVariables.set(\"transferId\", body.id);"
+              ],
+              "_lastExecutionId": "29baf947-befb-4f60-8b31-eaf098c71251"
+            }
+          }
+        ]
+      },
+      {
+        "id": "21364b0e-ca00-488b-812a-46c641a29fe3",
+        "name": "Fixture Submit for OTP",
+        "request": {
+          "url": {
+            "path": [
+              "transfers",
+              "{{transferId}}",
+              "submit"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "{{token}}",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "a7e7f330-ab92-4fca-95a9-a3b7935bf49e",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                "const body = pm.response.json();",
+                "pm.test(\"Waiting OTP\", () => pm.expect(body.status).to.eql(\"Waiting OTP\"));",
+                "pm.test(\"masked phone\", () => pm.expect(body.phone).to.eql(\"*******001\"));"
+              ],
+              "_lastExecutionId": "4905d56b-541c-4a77-afa1-0f93abeda569"
+            }
+          }
+        ]
+      },
+      {
+        "id": "4099dda1-1902-489f-abc3-aab555bff21f",
+        "name": "Fixture Confirm and receive receipt",
+        "request": {
+          "url": {
+            "path": [
+              "transfers",
+              "{{transferId}}",
+              "confirm"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"otp\": \"123456\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "{{token}}",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "c70848a4-e4c7-46b1-8e63-1d5900adc072",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                "const body = pm.response.json();",
+                "pm.test(\"Completed\", () => pm.expect(body.status).to.eql(\"Completed\"));",
+                "pm.test(\"balance 8000000\", () => pm.expect(body.newBalance).to.eql(8000000));",
+                "pm.test(\"receipt number format\", () => pm.expect(body.transactionId).to.match(/^FT\\d{12}$/));",
+                "pm.test(\"under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+              ],
+              "_lastExecutionId": "bb96778c-38a4-45a7-998f-b549473baf62"
+            }
+          }
+        ]
+      },
+      {
+        "id": "3f06af09-b453-49ac-8299-4e5362dce7fd",
+        "name": "TC-API-16 Amount is text",
+        "request": {
+          "url": {
+            "path": [
+              "transfers"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": \"abc\",\n  \"content\": \"W13 transfer\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "{{token}}",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "8754daf8-a88e-419f-85c9-5fe20912bf4f",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                "const body = pm.response.json();",
+                "pm.test(\"first error field\", () => pm.expect(body.errors?.[0]?.field).to.eql(\"amount\"));",
+                "pm.test(\"first error code\", () => pm.expect(body.errors?.[0]?.code).to.eql(\"E101\"));"
+              ],
+              "_lastExecutionId": "841190ab-32ed-4781-abf7-464159fdb3cf"
+            }
+          }
+        ]
+      },
+      {
+        "id": "5d741f68-8d94-403b-b7ff-14100ef969d4",
+        "name": "TC-API-C01 Accented content",
+        "request": {
+          "url": {
+            "path": [
+              "transfers"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": 1000,\n  \"content\": \"Cà phê\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "{{token}}",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "fdc8012e-9759-4412-a761-c5a7cc29bae5",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                "const body = pm.response.json();",
+                "pm.test(\"first error field\", () => pm.expect(body.errors?.[0]?.field).to.eql(\"content\"));",
+                "pm.test(\"first error code\", () => pm.expect(body.errors?.[0]?.code).to.eql(\"E106\"));"
+              ],
+              "_lastExecutionId": "31481340-2261-4161-af91-765e440cbab6"
+            }
+          }
+        ]
+      },
+      {
+        "id": "6c55e750-d260-4c21-96bc-d296f78f0048",
+        "name": "TC-SEC-03 Transfer list requires authentication",
+        "request": {
+          "url": {
+            "path": [
+              "transfers"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "919884a7-39af-4c17-9539-f350f39a62d2",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                "const body = pm.response.json();",
+                "pm.test(\"error code\", () => pm.expect(body.code).to.eql(\"E003\"));"
+              ],
+              "_lastExecutionId": "389eb511-05d6-4e08-a164-fba59abdabb9"
+            }
+          }
+        ]
+      },
+      {
+        "id": "e171fccd-0cb7-482a-aac8-810f6c34940e",
+        "name": "TC-SEC-04 Reject unknown session token",
+        "request": {
+          "url": {
+            "path": [
+              "accounts"
+            ],
+            "host": [
+              "{{baseUrl}}"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer 00000000000000000000000000000000"
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": [],
+        "event": [
+          {
+            "listen": "test",
+            "script": {
+              "id": "883d8c03-ccea-4a84-9f60-72ff916a0c9b",
+              "type": "text/javascript",
+              "exec": [
+                "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                "const body = pm.response.json();",
+                "pm.test(\"error code\", () => pm.expect(body.code).to.eql(\"E003\"));"
+              ],
+              "_lastExecutionId": "390241f9-fc2b-4e5f-b86c-4026f3e94b92"
+            }
+          }
+        ]
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "any",
+        "value": "http://localhost:3000/api",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "token"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "transferId"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "tokenC02"
+      }
+    ],
+    "info": {
+      "_postman_id": "a3ade315-dfa1-4a80-b7bf-54db176596f7",
+      "name": "MiniBank W13 - C",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "Run on the isolated MiniBank exercise server. Reset and login are prerequisites. Any Fixture requests establish the 8,000,000 VND balance for the amount tests.",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "id": "2d26b038-4d45-40d9-b603-b2f9c6ad8b32",
+    "values": [
+      {
+        "type": "any",
+        "value": "http://127.0.0.1:3913/api",
+        "key": "baseUrl"
+      }
+    ]
+  },
+  "globals": {
+    "id": "426f5db0-c03a-496c-955f-497c9a69a1bb",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 11,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 11,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 11,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 11,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 11,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 35,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 11,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 0,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 27.181818181818183,
+      "responseMin": 1,
+      "responseMax": 266,
+      "responseSd": 75.64728942066736,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1796660148858,
+      "completed": 1796660150122
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 11,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "a8e3d8ed-3ffd-4221-b823-a701670f77b5",
+          "httpRequestId": "c9248c1f-235c-4dcf-b815-8aecf28c09d1"
+        },
+        "item": {
+          "id": "7ad82224-0d30-4002-82a9-4bf74be596dc",
+          "name": "Setup: reset test data",
+          "request": {
+            "url": {
+              "path": [
+                "test",
+                "reset"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "POST",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1c9361cf-bdcf-4d0b-bb08-050fcf52a825",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"data reset\", () => pm.response.to.have.status(200));"
+                ],
+                "_lastExecutionId": "d6824d10-691f-4e48-8cbb-b4c54e9fba72"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "test",
+              "reset"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "3c882dfa-494a-4d14-81ff-19e229101427",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "0",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": {
+          "id": "609f79b5-72e4-4f94-83b2-91d8939eba77",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:48 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              32,
+              34,
+              84,
+              101,
+              115,
+              116,
+              32,
+              100,
+              97,
+              116,
+              97,
+              32,
+              104,
+              97,
+              115,
+              32,
+              98,
+              101,
+              101,
+              110,
+              32,
+              114,
+              101,
+              115,
+              101,
+              116,
+              46,
+              34,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 17,
+          "responseSize": 44
+        },
+        "id": "7ad82224-0d30-4002-82a9-4bf74be596dc",
+        "assertions": [
+          {
+            "assertion": "data reset",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "43cda1b1-5637-4e95-bf22-3062d39ff7ed",
+          "length": 11,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "c11e7ce4-1e21-4071-9e81-296ff786b35b"
+        },
+        "item": {
+          "id": "2e896d7b-b4d8-4755-834c-b1898cc06a0f",
+          "name": "TC-API-01 login customer01 -> 200, token",
+          "request": {
+            "url": {
+              "path": [
+                "login"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"customer01\",\n  \"password\": \"MiniBank01\"\n}"
+            },
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d24d3bcc-8f46-4f2c-86be-6050ab3a24d9",
+                "type": "text/javascript",
+                "exec": [
+                  "// REQ-01: correct username and password",
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"returns a token\", () => pm.expect(body.token).to.be.a(\"string\").and.not.empty);",
+                  "pm.test(\"customer is C01\", () => pm.expect(body.customerId).to.eql(\"C01\"));",
+                  "pm.collectionVariables.set(\"token\", body.token);"
+                ],
+                "_lastExecutionId": "2857afb0-cc42-4bb2-aedb-422659303f07"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "login"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "217d3fe9-1965-41b7-adef-1e1400cbd036",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "58",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"username\": \"customer01\",\n  \"password\": \"MiniBank01\"\n}"
+          },
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": {
+          "id": "8880b60a-936f-49e3-b7f0-6ac92fb6a119",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:48 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              116,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              32,
+              34,
+              101,
+              52,
+              56,
+              56,
+              51,
+              101,
+              97,
+              54,
+              97,
+              53,
+              57,
+              97,
+              54,
+              97,
+              97,
+              51,
+              48,
+              99,
+              99,
+              55,
+              48,
+              99,
+              49,
+              98,
+              51,
+              49,
+              52,
+              99,
+              51,
+              57,
+              98,
+              99,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              99,
+              117,
+              115,
+              116,
+              111,
+              109,
+              101,
+              114,
+              73,
+              100,
+              34,
+              58,
+              32,
+              34,
+              67,
+              48,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              32,
+              34,
+              78,
+              71,
+              85,
+              89,
+              69,
+              78,
+              32,
+              86,
+              65,
+              78,
+              32,
+              65,
+              78,
+              34,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 99
+        },
+        "id": "2e896d7b-b4d8-4755-834c-b1898cc06a0f",
+        "assertions": [
+          {
+            "assertion": "status is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "returns a token",
+            "skipped": false
+          },
+          {
+            "assertion": "customer is C01",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "1f1a6e53-1025-4eb7-8aac-38714044ccdf",
+          "length": 11,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "79824b50-1dab-470c-b100-94180f48f7d6"
+        },
+        "item": {
+          "id": "b1a9caea-4f35-471a-88d0-d0c26f030be7",
+          "name": "TC-API-06 Account list",
+          "request": {
+            "url": {
+              "path": [
+                "accounts"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "type": "string",
+                  "value": "{{token}}",
+                  "key": "token"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "576eafab-e6ab-44f8-a066-4cab1a36bfed",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"a single account\", () => pm.expect(body.accounts).to.have.lengthOf(1));",
+                  "pm.test(\"account number\", () => pm.expect(body.accounts[0].number).to.eql(\"1000000001\"));",
+                  "pm.test(\"opening balance\", () => pm.expect(body.accounts[0].balance).to.eql(10000000));",
+                  "pm.test(\"remaining limit\", () => pm.expect(body.remainingDailyLimit).to.eql(50000000));",
+                  "pm.test(\"under 500 ms\", () => pm.expect(pm.response.responseTime).to.be.below(500));"
+                ],
+                "_lastExecutionId": "d7168a0f-dffe-4167-9da2-6db017e9463f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "accounts"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer e4883ea6a59a6aa30cc70c1b314c39bc",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "96d7ac63-9773-434c-bdfa-b272658619a5",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "e4883ea6a59a6aa30cc70c1b314c39bc",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": {
+          "id": "8bd472d3-892c-4da6-9b59-3a253ce2947f",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              97,
+              99,
+              99,
+              111,
+              117,
+              110,
+              116,
+              115,
+              34,
+              58,
+              32,
+              91,
+              10,
+              32,
+              32,
+              32,
+              32,
+              123,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              110,
+              117,
+              109,
+              98,
+              101,
+              114,
+              34,
+              58,
+              32,
+              34,
+              49,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              116,
+              121,
+              112,
+              101,
+              34,
+              58,
+              32,
+              34,
+              83,
+              116,
+              97,
+              110,
+              100,
+              97,
+              114,
+              100,
+              34,
+              44,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              32,
+              34,
+              65,
+              99,
+              116,
+              105,
+              118,
+              101,
+              34,
+              44,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              98,
+              97,
+              108,
+              97,
+              110,
+              99,
+              101,
+              34,
+              58,
+              32,
+              49,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              10,
+              32,
+              32,
+              32,
+              32,
+              125,
+              10,
+              32,
+              32,
+              93,
+              44,
+              10,
+              32,
+              32,
+              34,
+              114,
+              101,
+              109,
+              97,
+              105,
+              110,
+              105,
+              110,
+              103,
+              68,
+              97,
+              105,
+              108,
+              121,
+              76,
+              105,
+              109,
+              105,
+              116,
+              34,
+              58,
+              32,
+              53,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 178
+        },
+        "id": "b1a9caea-4f35-471a-88d0-d0c26f030be7",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "a single account",
+            "skipped": false
+          },
+          {
+            "assertion": "account number",
+            "skipped": false
+          },
+          {
+            "assertion": "opening balance",
+            "skipped": false
+          },
+          {
+            "assertion": "remaining limit",
+            "skipped": false
+          },
+          {
+            "assertion": "under 500 ms",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "8c8a94e1-70bb-442b-af3b-2eb2f1364087",
+          "length": 11,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "ed9bd5cb-53b7-44f4-ba47-001c3775c333"
+        },
+        "item": {
+          "id": "838f65b4-26fc-45f3-b807-f7385543b292",
+          "name": "TC-API-07 Accounts require authentication",
+          "request": {
+            "url": {
+              "path": [
+                "accounts"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "02ba3442-0136-4b14-9093-41d3742a61b8",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"error code\", () => pm.expect(body.code).to.eql(\"E003\"));"
+                ],
+                "_lastExecutionId": "f1a078b9-6dd6-4e1e-b7db-769268adf8fd"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "accounts"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "086e38f4-f9bf-41ac-bbc8-7b429e55aa1b",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": {
+          "id": "335f8aa2-91e1-413a-b1e6-6de6b2480b85",
+          "status": "Unauthorized",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              32,
+              34,
+              69,
+              48,
+              48,
+              51,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              32,
+              34,
+              89,
+              111,
+              117,
+              114,
+              32,
+              115,
+              101,
+              115,
+              115,
+              105,
+              111,
+              110,
+              32,
+              104,
+              97,
+              115,
+              32,
+              101,
+              120,
+              112,
+              105,
+              114,
+              101,
+              100,
+              46,
+              32,
+              80,
+              108,
+              101,
+              97,
+              115,
+              101,
+              32,
+              108,
+              111,
+              103,
+              32,
+              105,
+              110,
+              32,
+              97,
+              103,
+              97,
+              105,
+              110,
+              46,
+              34,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 83
+        },
+        "id": "838f65b4-26fc-45f3-b807-f7385543b292",
+        "assertions": [
+          {
+            "assertion": "HTTP 401",
+            "skipped": false
+          },
+          {
+            "assertion": "error code",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "1da3b806-fc04-4208-841d-1d277730469b",
+          "length": 11,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "08aa8022-e2e4-40e0-b05f-c8547491672b"
+        },
+        "item": {
+          "id": "478a3538-1243-49bd-a07d-0630ef6354c8",
+          "name": "Fixture Create draft",
+          "request": {
+            "url": {
+              "path": [
+                "transfers"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": 2000000,\n  \"content\": \"W13 transfer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "type": "string",
+                  "value": "{{token}}",
+                  "key": "token"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "1207da63-f5e0-43b6-a2e6-5f13bec69d1e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 2xx\", () => pm.expect(pm.response.code).to.be.within(200, 299));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Draft state\", () => pm.expect(body.status).to.eql(\"Draft\"));",
+                  "pm.test(\"no fee\", () => pm.expect(body.fee).to.eql(0));",
+                  "pm.test(\"receiver\", () => pm.expect(body.receiverName).to.eql(\"TRAN THI BINH\"));",
+                  "pm.test(\"transfer ID returned\", () => pm.expect(body.id).to.match(/^T\\d+$/));",
+                  "pm.collectionVariables.set(\"transferId\", body.id);"
+                ],
+                "_lastExecutionId": "29baf947-befb-4f60-8b31-eaf098c71251"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "transfers"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer e4883ea6a59a6aa30cc70c1b314c39bc",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "810acf86-81c3-4a46-b6d8-3ecdf131dc48",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "134",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": 2000000,\n  \"content\": \"W13 transfer\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "e4883ea6a59a6aa30cc70c1b314c39bc",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": {
+          "id": "c54f91c4-ad28-4877-9005-cb83f9daad9c",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              105,
+              100,
+              34,
+              58,
+              32,
+              34,
+              84,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              32,
+              34,
+              68,
+              114,
+              97,
+              102,
+              116,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              102,
+              114,
+              111,
+              109,
+              65,
+              99,
+              99,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              32,
+              34,
+              49,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              98,
+              97,
+              110,
+              107,
+              34,
+              58,
+              32,
+              34,
+              77,
+              105,
+              110,
+              105,
+              66,
+              97,
+              110,
+              107,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              116,
+              111,
+              65,
+              99,
+              99,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              32,
+              34,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              114,
+              101,
+              99,
+              101,
+              105,
+              118,
+              101,
+              114,
+              78,
+              97,
+              109,
+              101,
+              34,
+              58,
+              32,
+              34,
+              84,
+              82,
+              65,
+              78,
+              32,
+              84,
+              72,
+              73,
+              32,
+              66,
+              73,
+              78,
+              72,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              97,
+              109,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              32,
+              50,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              44,
+              10,
+              32,
+              32,
+              34,
+              102,
+              101,
+              101,
+              34,
+              58,
+              32,
+              48,
+              44,
+              10,
+              32,
+              32,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              32,
+              50,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              44,
+              10,
+              32,
+              32,
+              34,
+              99,
+              111,
+              110,
+              116,
+              101,
+              110,
+              116,
+              34,
+              58,
+              32,
+              34,
+              87,
+              49,
+              51,
+              32,
+              116,
+              114,
+              97,
+              110,
+              115,
+              102,
+              101,
+              114,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              116,
+              114,
+              97,
+              110,
+              115,
+              97,
+              99,
+              116,
+              105,
+              111,
+              110,
+              73,
+              100,
+              34,
+              58,
+              32,
+              110,
+              117,
+              108,
+              108,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 261
+        },
+        "id": "478a3538-1243-49bd-a07d-0630ef6354c8",
+        "assertions": [
+          {
+            "assertion": "HTTP 2xx",
+            "skipped": false
+          },
+          {
+            "assertion": "Draft state",
+            "skipped": false
+          },
+          {
+            "assertion": "no fee",
+            "skipped": false
+          },
+          {
+            "assertion": "receiver",
+            "skipped": false
+          },
+          {
+            "assertion": "transfer ID returned",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "7dd72f73-89df-4866-9569-6b5f63d32506",
+          "length": 11,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "877377ef-5503-4713-911d-dd7f44cde679"
+        },
+        "item": {
+          "id": "21364b0e-ca00-488b-812a-46c641a29fe3",
+          "name": "Fixture Submit for OTP",
+          "request": {
+            "url": {
+              "path": [
+                "transfers",
+                "{{transferId}}",
+                "submit"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "type": "string",
+                  "value": "{{token}}",
+                  "key": "token"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a7e7f330-ab92-4fca-95a9-a3b7935bf49e",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Waiting OTP\", () => pm.expect(body.status).to.eql(\"Waiting OTP\"));",
+                  "pm.test(\"masked phone\", () => pm.expect(body.phone).to.eql(\"*******001\"));"
+                ],
+                "_lastExecutionId": "4905d56b-541c-4a77-afa1-0f93abeda569"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "transfers",
+              "T1",
+              "submit"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer e4883ea6a59a6aa30cc70c1b314c39bc",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "a6ab0dbc-6883-49cc-b04e-f2283afbf306",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "2",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "e4883ea6a59a6aa30cc70c1b314c39bc",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": {
+          "id": "9844f048-b1ec-431b-9df4-fcd3470e2a9b",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              105,
+              100,
+              34,
+              58,
+              32,
+              34,
+              84,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              32,
+              34,
+              87,
+              97,
+              105,
+              116,
+              105,
+              110,
+              103,
+              32,
+              79,
+              84,
+              80,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              112,
+              104,
+              111,
+              110,
+              101,
+              34,
+              58,
+              32,
+              34,
+              42,
+              42,
+              42,
+              42,
+              42,
+              42,
+              42,
+              48,
+              48,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              101,
+              120,
+              112,
+              105,
+              114,
+              101,
+              115,
+              73,
+              110,
+              34,
+              58,
+              32,
+              49,
+              50,
+              48,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 88
+        },
+        "id": "21364b0e-ca00-488b-812a-46c641a29fe3",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Waiting OTP",
+            "skipped": false
+          },
+          {
+            "assertion": "masked phone",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b051f1c5-82fa-4cc8-842f-fd21be0cdb4b",
+          "length": 11,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "362f19e8-cae1-49d6-bc75-31a6f9f3700d"
+        },
+        "item": {
+          "id": "4099dda1-1902-489f-abc3-aab555bff21f",
+          "name": "Fixture Confirm and receive receipt",
+          "request": {
+            "url": {
+              "path": [
+                "transfers",
+                "{{transferId}}",
+                "confirm"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"otp\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "type": "string",
+                  "value": "{{token}}",
+                  "key": "token"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c70848a4-e4c7-46b1-8e63-1d5900adc072",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Completed\", () => pm.expect(body.status).to.eql(\"Completed\"));",
+                  "pm.test(\"balance 8000000\", () => pm.expect(body.newBalance).to.eql(8000000));",
+                  "pm.test(\"receipt number format\", () => pm.expect(body.transactionId).to.match(/^FT\\d{12}$/));",
+                  "pm.test(\"under 3 seconds\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+                ],
+                "_lastExecutionId": "bb96778c-38a4-45a7-998f-b549473baf62"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "transfers",
+              "T1",
+              "confirm"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer e4883ea6a59a6aa30cc70c1b314c39bc",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "2e3b6085-bbc9-47c1-970c-ea01d4fdeea4",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "21",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"otp\": \"123456\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "e4883ea6a59a6aa30cc70c1b314c39bc",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": {
+          "id": "7c63af0a-843e-4ee2-a1d8-97ce9c215f11",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              105,
+              100,
+              34,
+              58,
+              32,
+              34,
+              84,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              115,
+              116,
+              97,
+              116,
+              117,
+              115,
+              34,
+              58,
+              32,
+              34,
+              67,
+              111,
+              109,
+              112,
+              108,
+              101,
+              116,
+              101,
+              100,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              102,
+              114,
+              111,
+              109,
+              65,
+              99,
+              99,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              32,
+              34,
+              49,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              98,
+              97,
+              110,
+              107,
+              34,
+              58,
+              32,
+              34,
+              77,
+              105,
+              110,
+              105,
+              66,
+              97,
+              110,
+              107,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              116,
+              111,
+              65,
+              99,
+              99,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              32,
+              34,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              114,
+              101,
+              99,
+              101,
+              105,
+              118,
+              101,
+              114,
+              78,
+              97,
+              109,
+              101,
+              34,
+              58,
+              32,
+              34,
+              84,
+              82,
+              65,
+              78,
+              32,
+              84,
+              72,
+              73,
+              32,
+              66,
+              73,
+              78,
+              72,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              97,
+              109,
+              111,
+              117,
+              110,
+              116,
+              34,
+              58,
+              32,
+              50,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              44,
+              10,
+              32,
+              32,
+              34,
+              102,
+              101,
+              101,
+              34,
+              58,
+              32,
+              48,
+              44,
+              10,
+              32,
+              32,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              34,
+              58,
+              32,
+              50,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              44,
+              10,
+              32,
+              32,
+              34,
+              99,
+              111,
+              110,
+              116,
+              101,
+              110,
+              116,
+              34,
+              58,
+              32,
+              34,
+              87,
+              49,
+              51,
+              32,
+              116,
+              114,
+              97,
+              110,
+              115,
+              102,
+              101,
+              114,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              116,
+              114,
+              97,
+              110,
+              115,
+              97,
+              99,
+              116,
+              105,
+              111,
+              110,
+              73,
+              100,
+              34,
+              58,
+              32,
+              34,
+              70,
+              84,
+              50,
+              54,
+              49,
+              50,
+              48,
+              55,
+              48,
+              48,
+              48,
+              48,
+              48,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              32,
+              34,
+              84,
+              114,
+              97,
+              110,
+              115,
+              102,
+              101,
+              114,
+              32,
+              115,
+              117,
+              99,
+              99,
+              101,
+              115,
+              115,
+              102,
+              117,
+              108,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              110,
+              101,
+              119,
+              66,
+              97,
+              108,
+              97,
+              110,
+              99,
+              101,
+              34,
+              58,
+              32,
+              56,
+              48,
+              48,
+              48,
+              48,
+              48,
+              48,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 266,
+          "responseSize": 338
+        },
+        "id": "4099dda1-1902-489f-abc3-aab555bff21f",
+        "assertions": [
+          {
+            "assertion": "HTTP 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Completed",
+            "skipped": false
+          },
+          {
+            "assertion": "balance 8000000",
+            "skipped": false
+          },
+          {
+            "assertion": "receipt number format",
+            "skipped": false
+          },
+          {
+            "assertion": "under 3 seconds",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "0b78e2f4-faab-46c9-8e8d-e519e8df389b",
+          "length": 11,
+          "cycles": 1,
+          "position": 7,
+          "iteration": 0,
+          "httpRequestId": "fe2ac19d-8834-4c6b-9602-2fc3278748f3"
+        },
+        "item": {
+          "id": "3f06af09-b453-49ac-8299-4e5362dce7fd",
+          "name": "TC-API-16 Amount is text",
+          "request": {
+            "url": {
+              "path": [
+                "transfers"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": \"abc\",\n  \"content\": \"W13 transfer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "type": "string",
+                  "value": "{{token}}",
+                  "key": "token"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "8754daf8-a88e-419f-85c9-5fe20912bf4f",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"first error field\", () => pm.expect(body.errors?.[0]?.field).to.eql(\"amount\"));",
+                  "pm.test(\"first error code\", () => pm.expect(body.errors?.[0]?.code).to.eql(\"E101\"));"
+                ],
+                "_lastExecutionId": "841190ab-32ed-4781-abf7-464159fdb3cf"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "transfers"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer e4883ea6a59a6aa30cc70c1b314c39bc",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "56771faf-2fa9-4f28-afa4-ad1ec51697ee",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "132",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": \"abc\",\n  \"content\": \"W13 transfer\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "e4883ea6a59a6aa30cc70c1b314c39bc",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": {
+          "id": "41a4689f-fd92-4af4-9c38-689d73bf7474",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              115,
+              34,
+              58,
+              32,
+              91,
+              10,
+              32,
+              32,
+              32,
+              32,
+              123,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              102,
+              105,
+              101,
+              108,
+              100,
+              34,
+              58,
+              32,
+              34,
+              97,
+              109,
+              111,
+              117,
+              110,
+              116,
+              34,
+              44,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              32,
+              34,
+              69,
+              49,
+              48,
+              49,
+              34,
+              44,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              32,
+              34,
+              80,
+              108,
+              101,
+              97,
+              115,
+              101,
+              32,
+              101,
+              110,
+              116,
+              101,
+              114,
+              32,
+              97,
+              32,
+              118,
+              97,
+              108,
+              105,
+              100,
+              32,
+              97,
+              109,
+              111,
+              117,
+              110,
+              116,
+              46,
+              34,
+              10,
+              32,
+              32,
+              32,
+              32,
+              125,
+              10,
+              32,
+              32,
+              93,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 128
+        },
+        "id": "3f06af09-b453-49ac-8299-4e5362dce7fd",
+        "assertions": [
+          {
+            "assertion": "HTTP 400",
+            "skipped": false
+          },
+          {
+            "assertion": "first error field",
+            "skipped": false
+          },
+          {
+            "assertion": "first error code",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "4741e39e-85cf-4ef8-8a2b-2ebefb3fb241",
+          "length": 11,
+          "cycles": 1,
+          "position": 8,
+          "iteration": 0,
+          "httpRequestId": "32ac204d-b7b7-45f5-81f2-23d02b1d505c"
+        },
+        "item": {
+          "id": "5d741f68-8d94-403b-b7ff-14100ef969d4",
+          "name": "TC-API-C01 Accented content",
+          "request": {
+            "url": {
+              "path": [
+                "transfers"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": 1000,\n  \"content\": \"Cà phê\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "type": "string",
+                  "value": "{{token}}",
+                  "key": "token"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "fdc8012e-9759-4412-a761-c5a7cc29bae5",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"first error field\", () => pm.expect(body.errors?.[0]?.field).to.eql(\"content\"));",
+                  "pm.test(\"first error code\", () => pm.expect(body.errors?.[0]?.code).to.eql(\"E106\"));"
+                ],
+                "_lastExecutionId": "31481340-2261-4161-af91-765e440cbab6"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "transfers"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer e4883ea6a59a6aa30cc70c1b314c39bc",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "09c7f3cb-9b75-4e49-8e91-1e8ff251f26e",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "127",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"fromAccount\": \"1000000001\",\n  \"toAccount\": \"0123456789\",\n  \"bank\": \"MiniBank\",\n  \"amount\": 1000,\n  \"content\": \"Cà phê\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          },
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "type": "string",
+                "value": "e4883ea6a59a6aa30cc70c1b314c39bc",
+                "key": "token"
+              }
+            ]
+          }
+        },
+        "response": {
+          "id": "27c50fe6-258f-4034-92f0-b2cef10d2336",
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              101,
+              114,
+              114,
+              111,
+              114,
+              115,
+              34,
+              58,
+              32,
+              91,
+              10,
+              32,
+              32,
+              32,
+              32,
+              123,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              102,
+              105,
+              101,
+              108,
+              100,
+              34,
+              58,
+              32,
+              34,
+              99,
+              111,
+              110,
+              116,
+              101,
+              110,
+              116,
+              34,
+              44,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              32,
+              34,
+              69,
+              49,
+              48,
+              54,
+              34,
+              44,
+              10,
+              32,
+              32,
+              32,
+              32,
+              32,
+              32,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              32,
+              34,
+              67,
+              111,
+              110,
+              116,
+              101,
+              110,
+              116,
+              32,
+              99,
+              97,
+              110,
+              32,
+              104,
+              97,
+              118,
+              101,
+              32,
+              117,
+              112,
+              32,
+              116,
+              111,
+              32,
+              49,
+              48,
+              48,
+              32,
+              99,
+              104,
+              97,
+              114,
+              97,
+              99,
+              116,
+              101,
+              114,
+              115,
+              58,
+              32,
+              108,
+              101,
+              116,
+              116,
+              101,
+              114,
+              115,
+              32,
+              119,
+              105,
+              116,
+              104,
+              111,
+              117,
+              116,
+              32,
+              97,
+              99,
+              99,
+              101,
+              110,
+              116,
+              115,
+              44,
+              32,
+              100,
+              105,
+              103,
+              105,
+              116,
+              115,
+              44,
+              32,
+              115,
+              112,
+              97,
+              99,
+              101,
+              115,
+              32,
+              97,
+              110,
+              100,
+              32,
+              46,
+              32,
+              44,
+              32,
+              45,
+              32,
+              47,
+              34,
+              10,
+              32,
+              32,
+              32,
+              32,
+              125,
+              10,
+              32,
+              32,
+              93,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 191
+        },
+        "id": "5d741f68-8d94-403b-b7ff-14100ef969d4",
+        "assertions": [
+          {
+            "assertion": "HTTP 400",
+            "skipped": false
+          },
+          {
+            "assertion": "first error field",
+            "skipped": false
+          },
+          {
+            "assertion": "first error code",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "77c4f095-295c-4a6a-984b-c8ab872c4935",
+          "length": 11,
+          "cycles": 1,
+          "position": 9,
+          "iteration": 0,
+          "httpRequestId": "51cca15e-8a27-4a88-86f0-65d2d28739e3"
+        },
+        "item": {
+          "id": "6c55e750-d260-4c21-96bc-d296f78f0048",
+          "name": "TC-SEC-03 Transfer list requires authentication",
+          "request": {
+            "url": {
+              "path": [
+                "transfers"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "919884a7-39af-4c17-9539-f350f39a62d2",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"error code\", () => pm.expect(body.code).to.eql(\"E003\"));"
+                ],
+                "_lastExecutionId": "389eb511-05d6-4e08-a164-fba59abdabb9"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "transfers"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "75e6cf9d-64bb-460a-ba7d-1e48ce7304a1",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": {
+          "id": "cb0d7ce8-fe6e-45da-99a0-c43002b7fbd4",
+          "status": "Unauthorized",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:49 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              32,
+              34,
+              69,
+              48,
+              48,
+              51,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              32,
+              34,
+              89,
+              111,
+              117,
+              114,
+              32,
+              115,
+              101,
+              115,
+              115,
+              105,
+              111,
+              110,
+              32,
+              104,
+              97,
+              115,
+              32,
+              101,
+              120,
+              112,
+              105,
+              114,
+              101,
+              100,
+              46,
+              32,
+              80,
+              108,
+              101,
+              97,
+              115,
+              101,
+              32,
+              108,
+              111,
+              103,
+              32,
+              105,
+              110,
+              32,
+              97,
+              103,
+              97,
+              105,
+              110,
+              46,
+              34,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 2,
+          "responseSize": 83
+        },
+        "id": "6c55e750-d260-4c21-96bc-d296f78f0048",
+        "assertions": [
+          {
+            "assertion": "HTTP 401",
+            "skipped": false
+          },
+          {
+            "assertion": "error code",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "8fe11b7a-e6d9-41f8-bf33-1a210bfee795",
+          "length": 11,
+          "cycles": 1,
+          "position": 10,
+          "iteration": 0,
+          "httpRequestId": "57305c91-99aa-47be-bc91-5fa16c454939"
+        },
+        "item": {
+          "id": "e171fccd-0cb7-482a-aac8-810f6c34940e",
+          "name": "TC-SEC-04 Reject unknown session token",
+          "request": {
+            "url": {
+              "path": [
+                "accounts"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer 00000000000000000000000000000000"
+              }
+            ],
+            "method": "GET",
+            "auth": {
+              "type": "noauth",
+              "noauth": []
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "883d8c03-ccea-4a84-9f60-72ff916a0c9b",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"error code\", () => pm.expect(body.code).to.eql(\"E003\"));"
+                ],
+                "_lastExecutionId": "390241f9-fc2b-4e5f-b86c-4026f3e94b92"
+              }
+            }
+          ]
+        },
+        "request": {
+          "url": {
+            "protocol": "http",
+            "port": "3913",
+            "path": [
+              "api",
+              "accounts"
+            ],
+            "host": [
+              "127",
+              "0",
+              "0",
+              "1"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Authorization",
+              "value": "Bearer 00000000000000000000000000000000"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "430d3175-502d-4819-a5ae-7e260d2d2116",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "127.0.0.1:3913",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET",
+          "auth": {
+            "type": "noauth",
+            "noauth": []
+          }
+        },
+        "response": {
+          "id": "064d6284-5ee8-4712-bdc1-ff91563cabab",
+          "status": "Unauthorized",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "MiniBank-Node"
+            },
+            {
+              "key": "Date",
+              "value": "Mon, 07 Dec 2026 16:15:50 GMT"
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "key": "Keep-Alive",
+              "value": "timeout=5"
+            },
+            {
+              "key": "Transfer-Encoding",
+              "value": "chunked"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              10,
+              32,
+              32,
+              34,
+              99,
+              111,
+              100,
+              101,
+              34,
+              58,
+              32,
+              34,
+              69,
+              48,
+              48,
+              51,
+              34,
+              44,
+              10,
+              32,
+              32,
+              34,
+              109,
+              101,
+              115,
+              115,
+              97,
+              103,
+              101,
+              34,
+              58,
+              32,
+              34,
+              89,
+              111,
+              117,
+              114,
+              32,
+              115,
+              101,
+              115,
+              115,
+              105,
+              111,
+              110,
+              32,
+              104,
+              97,
+              115,
+              32,
+              101,
+              120,
+              112,
+              105,
+              114,
+              101,
+              100,
+              46,
+              32,
+              80,
+              108,
+              101,
+              97,
+              115,
+              101,
+              32,
+              108,
+              111,
+              103,
+              32,
+              105,
+              110,
+              32,
+              97,
+              103,
+              97,
+              105,
+              110,
+              46,
+              34,
+              10,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 1,
+          "responseSize": 83
+        },
+        "id": "e171fccd-0cb7-482a-aac8-810f6c34940e",
+        "assertions": [
+          {
+            "assertion": "HTTP 401",
+            "skipped": false
+          },
+          {
+            "assertion": "error code",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 1576
+    },
+    "failures": [],
+    "error": null
+  }
+}

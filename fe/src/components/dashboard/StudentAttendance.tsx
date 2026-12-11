@@ -5,6 +5,7 @@ import { RoleGate } from "@/components/RoleGate";
 import { useSession } from "@/components/auth/SessionProvider";
 import { ActionButton, Drawer, EmptyState, Progress, useToast } from "@/components/ui/PortalUI";
 import { getAbsenceSummary, getLessonTime, getLocalDateKey, markPresentWithQr, portalError, type AttendanceStatus } from "@/lib/portalData";
+import { readAttendancePosition } from "@/lib/attendanceLocation";
 import { courseColor, formatDate } from "@/lib/presentation";
 import { readQrImage } from "@/lib/readQrImage";
 import { usePortalData } from "./PortalDataProvider";
@@ -75,8 +76,14 @@ function Attendance() {
       return;
     }
     setBusy(true);
+    setMessage(null);
     try {
-      const result = await markPresentWithQr(value);
+      const position = await readAttendancePosition().catch((error: Error) => {
+        setMessage({ text: error.message, ok: false });
+        return null;
+      });
+      if (!position) return;
+      const result = await markPresentWithQr(value, position);
       setMessage({ text: result.message, ok: true });
       setSelectedDate(result.date);
       setSearch("");
@@ -117,6 +124,7 @@ function Attendance() {
         <div>
           <h2>Điểm danh bằng mã QR</h2>
           <p>Quét bằng camera, tải ảnh QR hoặc nhập mã 16 ký tự từ giảng viên.</p>
+          <p>Khi xác nhận, vị trí thiết bị sẽ được lưu cho buổi học này để giảng viên phụ trách đối chiếu.</p>
           <form className="mt-5 flex flex-wrap gap-2" onSubmit={e => { e.preventDefault(); void submit(); }}>
             <input aria-label="Mã QR" className="plt-input min-w-0 flex-1 font-mono tracking-widest" style={{ width: 230 }} placeholder="Mã QR 16 ký tự" autoComplete="off" maxLength={16} value={token} disabled={busy || readingImage} onChange={e => { setToken(e.target.value.toUpperCase().replace(/\s/g, "")); setMessage(null); }} required />
             <ActionButton type="submit" busy={busy && !readingImage} disabled={readingImage} success={Boolean(message?.ok)}><ClipboardCheck size={15} />Xác nhận</ActionButton>
@@ -130,6 +138,7 @@ function Attendance() {
               if (file) void scanImage(file);
             }} />
           </div>
+          {busy && <p role="status" className="mt-3">Đang lấy vị trí và xác nhận điểm danh…</p>}
           {message && <div role={message.ok ? "status" : "alert"} className={"mt-4 rounded-xl border p-3 text-xs leading-6 " + (message.ok ? "border-emerald-100 bg-emerald-50 text-emerald-700" : "border-rose-100 bg-rose-50 text-rose-700")}>
             {message.ok && <CheckCircle2 size={14} className="mr-2 inline" />}{message.text}
           </div>}

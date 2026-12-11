@@ -1,0 +1,648 @@
+﻿Issue key,Summary,Issue Type,Status,Priority,Description,Labels
+,TC-AUTH-001: Đăng nhập thành công với tài khoản sinh viên,Test,Done,High,"Requirement: FR-01
+Steps / test data: 1. Mở trang đăng nhập; 2. Nhập email: student@hcmute.edu.vn; 3. Nhập mật khẩu: 123456; 4. Click nút Đăng nhập
+Expected result: Chuyển hướng đến /student/Index và hiển thị dashboard sinh viên
+Test approach: Playwright (automated)
+Technique: Automation
+Written by: Trần Minh Chiến
+Assignee listed in workbook: Trần Minh Chiến
+Execution result: Pass ? ??i chi?u v?i .verification/playwright-output.txt
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,TC-AUTH-002: Đăng nhập thành công với tài khoản giảng viên,Test,Done,High,"Requirement: FR-01
+Steps / test data: 1. Mở trang đăng nhập; 2. Nhập email: teacher@hcmute.edu.vn; 3. Nhập mật khẩu: 123456; 4. Click nút Đăng nhập
+Expected result: Chuyển hướng đến /teacher/Index và hiển thị dashboard giảng viên
+Test approach: Playwright (automated)
+Technique: Automation
+Written by: Trần Minh Chiến
+Assignee listed in workbook: Trần Minh Chiến
+Execution result: Pass ? ??i chi?u v?i .verification/playwright-output.txt
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,TC-AUTH-003: Đăng nhập thành công với tài khoản admin,Test,Done,High,"Requirement: FR-01
+Steps / test data: 1. Mở trang đăng nhập; 2. Nhập email: admin@hcmute.edu.vn; 3. Nhập mật khẩu: 123456; 4. Click nút Đăng nhập
+Expected result: Chuyển hướng đến /dashboard và hiển thị menu quản trị
+Test approach: Playwright (automated)
+Technique: Automation
+Written by: Thành viên 2
+Assignee listed in workbook: Thành viên 2
+Execution result: Pass ? ??i chi?u v?i .verification/playwright-output.txt
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,TC-AUTH-004: Đăng nhập thất bại với email sai,Test,Done,High,"Requirement: FR-01
+Steps / test data: 1. Mở trang đăng nhập; 2. Nhập email: notexist@hcmute.edu.vn; 3. Nhập mật khẩu: 123456; 4. Click nút Đăng nhập
+Expected result: Hiển thị thông báo lỗi, vẫn ở trang login
+Test approach: Playwright (automated)
+Technique: Automation
+Written by: Thành viên 3
+Assignee listed in workbook: Thành viên 3
+Execution result: Pass ? ??i chi?u v?i .verification/playwright-output.txt
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,TC-AUTH-005: Đăng nhập thất bại với mật khẩu sai,Test,Done,High,"Requirement: FR-01
+Steps / test data: 1. Mở trang đăng nhập; 2. Nhập email: student@hcmute.edu.vn; 3. Nhập mật khẩu: wrongpassword123; 4. Click nút Đăng nhập
+Expected result: Hiển thị thông báo lỗi, vẫn ở trang login
+Test approach: Playwright (automated)
+Technique: Automation
+Written by: Thành viên 4
+Assignee listed in workbook: Thành viên 4
+Execution result: Pass ? ??i chi?u v?i .verification/playwright-output.txt
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A01: Mở QR cho buổi được phân công,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Lớp WEB-01, buổi đang hoạt động; chọn thời hạn 5 phút và không dùng mốc vị trí.
+Expected result: QR hiện trên màn hình; bộ đếm chạy; không hiển thị mốc lớp.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Mở QR cho buổi được phân công
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A02: Sinh viên điểm danh bằng mã hợp lệ,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Sinh viên thuộc WEB-01, một phiên mới còn hạn, vị trí hợp lệ đã cấp.
+Expected result: Cổng báo thành công và bản ghi của sinh viên hiển thị Có mặt.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Sinh viên điểm danh bằng mã hợp lệ
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A03: Từ chối mã sai định dạng,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Nhập mã gồm 8 ký tự vào trường mã và gửi khi thiết bị đã cấp vị trí.
+Expected result: Mã bị từ chối; lịch sử điểm danh giữ nguyên.
+Execution result from workbook: Chưa chạy
+Technique: Phân lớp tương đương
+Covers: Từ chối mã sai định dạng
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A04: Giải mã ảnh không có QR,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Chọn PNG trơn dưới 15 MB từ màn hình điểm danh.
+Expected result: Giao diện báo không tìm được QR; lịch sử giữ nguyên.
+Execution result from workbook: Chưa chạy
+Technique: Phân lớp tương đương
+Covers: Giải mã ảnh không có QR
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A05: Thời lượng tối thiểu 1 phút,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Gửi yêu cầu mở QR cho buổi được phân công với duration=1.
+Expected result: Mở phiên thành công, thời hạn phiên tương ứng 1 phút.
+Execution result from workbook: Pass ? HTTP 204; phiên hoạt động, expires_at cách created_at 60 giây.
+Technique: Phân tích giá trị biên
+Covers: Thời lượng tối thiểu 1 phút
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A05
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A06: Thời lượng dưới biên 0 phút,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Gửi duration=0 cho buổi được phân công.
+Expected result: API trả 422; không mở phiên mới.
+Execution result from workbook: Pass ? HTTP 422; bảng phiên chưa có bản ghi cho buổi.
+Technique: Phân tích giá trị biên
+Covers: Thời lượng dưới biên 0 phút
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A06
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A07: Thời lượng tối đa 30 phút,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Gửi duration=30 cho buổi được phân công.
+Expected result: Mở thành công; thời hạn phiên tương ứng 30 phút.
+Execution result from workbook: Pass ? HTTP 204; phiên hoạt động, expires_at cách created_at 1.800 giây.
+Technique: Phân tích giá trị biên
+Covers: Thời lượng tối đa 30 phút
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A07
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A08: Thời lượng trên biên 31 phút,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Gửi duration=31 cho buổi được phân công.
+Expected result: API trả 422; không mở phiên mới.
+Execution result from workbook: Pass ? HTTP 422; bảng phiên chưa có bản ghi cho buổi.
+Technique: Phân tích giá trị biên
+Covers: Thời lượng trên biên 31 phút
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A08
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A09: Chấp nhận tọa độ đúng biên,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Phiên còn hạn, sinh viên trong lớp; vị trí latitude=90, longitude=-180, accuracy=0.
+Expected result: Dữ liệu được chấp nhận và lưu bản ghi.
+Execution result from workbook: Pass ? HTTP 200, duplicate=false; có bản ghi present.
+Technique: Phân tích miền
+Covers: Chấp nhận tọa độ đúng biên
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A09
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A10: Từ chối vĩ độ ngoài miền,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Phiên còn hạn; latitude=90.0001, longitude=106.7, accuracy=15.
+Expected result: API trả 422 ở trường latitude; không ghi điểm danh.
+Execution result from workbook: Pass ? HTTP 422, lỗi location.latitude; chưa tạo bản ghi.
+Technique: Phân tích miền
+Covers: Từ chối vĩ độ ngoài miền
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A10
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A11: Từ chối kinh độ ngoài miền,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Phiên còn hạn; latitude=10.85, longitude=-180.0001, accuracy=15.
+Expected result: API trả 422 ở trường longitude; không ghi điểm danh.
+Execution result from workbook: Pass ? HTTP 422, lỗi location.longitude; chưa tạo bản ghi.
+Technique: Phân tích miền
+Covers: Từ chối kinh độ ngoài miền
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A11
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A12: Từ chối độ chính xác âm,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Phiên còn hạn; latitude=10.85, longitude=106.7, accuracy=-1.
+Expected result: API trả 422 ở trường accuracy; không ghi điểm danh.
+Execution result from workbook: Pass ? HTTP 422, lỗi location.accuracy; chưa tạo bản ghi.
+Technique: Phân tích miền
+Covers: Từ chối độ chính xác âm
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · A12
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A13: Điểm danh bị từ chối khi phiên hết hạn,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Dùng đúng mã của buổi được phân công nhưng gửi sau thời điểm expiresAt.
+Expected result: API trả 422; không có điểm danh mới.
+Execution result from workbook: Chưa chạy
+Technique: Bảng quyết định
+Covers: Điểm danh bị từ chối khi phiên hết hạn
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A14: Từ chối sinh viên ngoài danh sách lớp,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Dùng tài khoản sinh viên demo ngoài WEB-01, phiên QR còn hạn, vị trí hợp lệ.
+Expected result: API trả 403; không có bản ghi cho sinh viên đó.
+Execution result from workbook: Chưa chạy
+Technique: Bảng quyết định
+Covers: Từ chối sinh viên ngoài danh sách lớp
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A15: Yêu cầu quyền định vị khi bị từ chối,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Thiết bị từ chối quyền vị trí, dùng mã QR còn hạn và bấm xác nhận.
+Expected result: UI thông báo cần cấp quyền; chưa gửi điểm danh thành công.
+Execution result from workbook: Chưa chạy
+Technique: Đồ thị nhân quả
+Covers: Yêu cầu quyền định vị khi bị từ chối
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A16: Mở phiên kèm mốc lớp,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Giảng viên bật Dùng vị trí của tôi làm mốc; trình duyệt cấp tọa độ.
+Expected result: QR mở thành công và UI xác nhận đang dùng mốc lớp.
+Execution result from workbook: Chưa chạy
+Technique: Đồ thị nhân quả
+Covers: Mở phiên kèm mốc lớp
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A17: Đóng phiên đang mở,Test,Done,High,"Requirement: BR-02
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Giảng viên mở QR rồi bấm Đóng phiên, sau đó thử mã vừa đóng bằng tài khoản lớp.
+Expected result: QR chuyển sang đóng; lần điểm danh tiếp theo bị từ chối.
+Execution result from workbook: Chưa chạy
+Technique: Chuyển trạng thái
+Covers: Đóng phiên đang mở
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A18: Tạo lại QR sau khi đóng,Test,Done,High,"Requirement: BR-02
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Đóng phiên cũ rồi tạo lại, thử mã cũ và mã mới trên fixture sạch.
+Expected result: Mã mới còn hiệu lực được chấp nhận; mã cũ bị từ chối.
+Execution result from workbook: Chưa chạy
+Technique: Chuyển trạng thái
+Covers: Tạo lại QR sau khi đóng
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A19: Chu kỳ tự đổi mã theo SRS,Test,Done,High,"Requirement: BR-02
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Mở phiên dài hơn 30 giây, ghi mã đầu rồi đợi qua chu kỳ 30 giây.
+Expected result: Theo BR-02, mã tự đổi sau 30 giây; ghi lại nếu bản chạy giữ nguyên mã.
+Execution result from workbook: Chưa chạy
+Technique: Chuyển trạng thái
+Covers: Chu kỳ tự đổi mã theo SRS
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS · tiêu chí đề xuất cần xác nhận
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-A20: Tệp ảnh vượt giới hạn 1 byte,Test,Done,High,"Requirement: FR-05
+Scope: Hộp đen
+Preconditions: Fixture WEB-01; dùng tài khoản giảng viên/sinh viên demo theo ca, tạo phiên mới cho mỗi lượt.
+Test data / steps: Chọn tệp ảnh 15 × 1024² + 1 byte tại trang điểm danh.
+Expected result: UI từ chối vì quá 15 MB trước khi giải mã.
+Execution result from workbook: Chưa chạy
+Technique: Phân tích giá trị biên
+Covers: Tệp ảnh vượt giới hạn 1 byte
+Written by: Codex · bản thiết kế
+Assignee: Trần Minh Chiến
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B01: Đăng nhập sinh viên bằng email,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Tài khoản sinh viên demo hoạt động; nhập email và mật khẩu hợp lệ.
+Expected result: Đến đúng cổng sinh viên và hiện hồ sơ tương ứng.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Đăng nhập sinh viên bằng email
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B02: Đăng nhập giảng viên bằng mã định danh,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Tài khoản giảng viên hoạt động; nhập mã GV và mật khẩu hợp lệ.
+Expected result: Đến cổng giảng viên và thấy các lớp được phân công.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Đăng nhập giảng viên bằng mã định danh
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B03: Đăng nhập admin bằng email,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Tài khoản admin demo hoạt động; nhập email và mật khẩu hợp lệ.
+Expected result: Đến khu vực quản trị và thấy chức năng quản lý tài khoản.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Đăng nhập admin bằng email
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B04: Email không thuộc tài khoản nào,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Nhập địa chỉ email demo không có trong CSDL với mật khẩu khác rỗng.
+Expected result: Ứng dụng báo sai thông tin, không mở trang theo vai trò.
+Execution result from workbook: Chưa chạy
+Technique: Phân lớp tương đương
+Covers: Email không thuộc tài khoản nào
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B05: Mật khẩu không đúng,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Nhập tài khoản sinh viên hợp lệ với mật khẩu sai.
+Expected result: Đăng nhập bị từ chối và không tạo phiên.
+Execution result from workbook: Chưa chạy
+Technique: Phân lớp tương đương
+Covers: Mật khẩu không đúng
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B06: Tài khoản khóa dù mật khẩu đúng,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Sử dụng tài khoản demo đã khóa, nhập đúng email và mật khẩu.
+Expected result: Thông báo tài khoản bị vô hiệu hóa, không cấp token.
+Execution result from workbook: Chưa chạy
+Technique: Bảng quyết định
+Covers: Tài khoản khóa dù mật khẩu đúng
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B07: Thiếu trường tài khoản trong API,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Gửi POST /api/login chỉ có password.
+Expected result: Trả 422, có lỗi ở account, không cấp token.
+Execution result from workbook: Pass ? HTTP 422, lỗi account; phản hồi không có access_token.
+Technique: Phân lớp tương đương
+Covers: Thiếu trường tài khoản trong API
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · B07
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B08: Hiện rồi ẩn mật khẩu trước khi gửi,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Nhập mật khẩu mẫu, nhấn biểu tượng mắt hai lần.
+Expected result: Lần đầu hiện ký tự, lần hai che ký tự; giá trị không thay đổi.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Hiện rồi ẩn mật khẩu trước khi gửi
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B09: Điền thông tin tài khoản demo,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Bấm nút lựa chọn tài khoản demo sinh viên trên trang đăng nhập.
+Expected result: Ô thông tin được điền đúng fixture sinh viên.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Điền thông tin tài khoản demo
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B10: Đăng xuất rồi mở lại một trang yêu cầu phiên,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Đăng nhập sinh viên, bấm đăng xuất rồi mở lại trang điểm danh.
+Expected result: Trở về đăng nhập và không hiển thị dữ liệu của phiên cũ.
+Execution result from workbook: Chưa chạy
+Technique: Chuyển trạng thái
+Covers: Đăng xuất rồi mở lại một trang yêu cầu phiên
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B11: Đổi mật khẩu rồi đăng nhập lại,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Dùng tài khoản thử riêng; nhập mật khẩu hiện tại và mật khẩu mới khác, hợp lệ.
+Expected result: Lưu thành công; mật khẩu mới đăng nhập được, mật khẩu cũ bị từ chối.
+Execution result from workbook: Chưa chạy
+Technique: Chuyển trạng thái
+Covers: Đổi mật khẩu rồi đăng nhập lại
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B12: Đổi mật khẩu với mật khẩu hiện tại sai,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Đang đăng nhập, cung cấp mật khẩu hiện tại sai và mật khẩu mới hợp lệ.
+Expected result: Từ chối cập nhật, mật khẩu cũ vẫn hợp lệ.
+Execution result from workbook: Chưa chạy
+Technique: Bảng quyết định
+Covers: Đổi mật khẩu với mật khẩu hiện tại sai
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B13: Admin tạo tài khoản sinh viên,Test,Done,Medium,"Requirement: FR-11
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Admin tạo mã và email mới, chọn khoa hợp lệ và vai trò sinh viên.
+Expected result: Tài khoản xuất hiện đúng mã, vai trò và khoa.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Admin tạo tài khoản sinh viên
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B14: Từ chối mã người dùng trùng,Test,Done,Medium,"Requirement: FR-11
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Tạo tài khoản với user_code đã tồn tại và email mới.
+Expected result: Trả lỗi kiểm tra dữ liệu và giữ một bản ghi cho mã đó.
+Execution result from workbook: Chưa chạy
+Technique: Phân lớp tương đương
+Covers: Từ chối mã người dùng trùng
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B15: Từ chối email trùng,Test,Done,Medium,"Requirement: FR-11
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Tạo tài khoản với mã mới và email đã có.
+Expected result: Trả lỗi kiểm tra dữ liệu và giữ email gắn với tài khoản cũ.
+Execution result from workbook: Chưa chạy
+Technique: Phân lớp tương đương
+Covers: Từ chối email trùng
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B16: Cập nhật thông tin tài khoản,Test,Done,Medium,"Requirement: FR-11
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Admin đổi tên hiển thị của một tài khoản thử đã có.
+Expected result: Danh sách sau khi tải lại hiển thị tên mới đúng tài khoản.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Cập nhật thông tin tài khoản
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B17: Khóa rồi mở khóa tài khoản,Test,Done,Medium,"Requirement: FR-11
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Admin khóa tài khoản thử và thử đăng nhập; sau đó mở khóa và thử lại.
+Expected result: Sau khóa bị từ chối; sau mở khóa đăng nhập thành công.
+Execution result from workbook: Chưa chạy
+Technique: Chuyển trạng thái
+Covers: Khóa rồi mở khóa tài khoản
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B18: Không xóa tài khoản có hồ sơ đào tạo,Test,Done,Medium,"Requirement: FR-11
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Admin chọn tài khoản thử đã gắn dữ liệu lớp hoặc điểm danh rồi yêu cầu xóa.
+Expected result: Thao tác bị chặn; hồ sơ và tài khoản vẫn tồn tại.
+Execution result from workbook: Chưa chạy
+Technique: Bảng quyết định
+Covers: Không xóa tài khoản có hồ sơ đào tạo
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B19: Cấp lại mật khẩu cho sinh viên,Test,Done,Medium,"Requirement: FR-11
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Admin chọn sinh viên thử, dùng chức năng cấp lại mật khẩu.
+Expected result: Hiện mật khẩu mới; dùng nó đăng nhập được và phiên cũ bị thu hồi.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Cấp lại mật khẩu cho sinh viên
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-B20: Truy cập trang admin bằng vai trò sinh viên,Test,Done,High,"Requirement: FR-01
+Scope: Hộp đen
+Preconditions: Fixture xác thực; dùng tài khoản demo riêng, khôi phục phiên và mật khẩu sau mỗi ca sửa dữ liệu.
+Test data / steps: Đăng nhập sinh viên, điều hướng tới đường dẫn quản trị hợp lệ.
+Expected result: Trang quản trị không hiển thị; ứng dụng điều hướng theo quy tắc vai trò.
+Execution result from workbook: Chưa chạy
+Technique: Đồ thị nhân quả
+Covers: Truy cập trang admin bằng vai trò sinh viên
+Written by: Codex · bản thiết kế
+Assignee: Trần Lê Ngọc Thành
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-C01: Lưu bốn trạng thái điểm danh trong một buổi,Test,Done,High,"Requirement: FR-04
+Scope: Hộp đen
+Preconditions: Fixture lớp WEB-01 và buổi hợp lệ; dùng tài khoản giảng viên được phân công.
+Test data / steps: Giảng viên của lớp có bốn sinh viên mẫu; đánh dấu Có mặt, Trễ, Vắng phép và Vắng không phép.
+Expected result: Mỗi sinh viên có đúng trạng thái đã chọn sau tải lại.
+Execution result from workbook: Chưa chạy
+Technique: Use case
+Covers: Lưu bốn trạng thái điểm danh trong một buổi
+Written by: Codex · bản thiết kế
+Assignee: Huỳnh Thanh Tân
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-C02: Từ chối trạng thái ngoài danh mục,Test,Done,High,"Requirement: FR-04
+Scope: Hộp đen
+Preconditions: Fixture lớp WEB-01 và buổi hợp lệ; dùng tài khoản giảng viên được phân công.
+Test data / steps: Gửi trạng thái fixture unknown cho một sinh viên đang thuộc lớp.
+Expected result: API trả 422 và giữ bản ghi cũ.
+Execution result from workbook: Chưa chạy
+Technique: Phân lớp tương đương
+Covers: Từ chối trạng thái ngoài danh mục
+Written by: Codex · bản thiết kế
+Assignee: Huỳnh Thanh Tân
+Evidence / source: SRS / giao diện / routes/api.php · ca thiết kế
+Test form: Thủ công / chờ chạy
+Baseline: SRS / bản đồ án hiện hành
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done
+,BB-C03: Ghi chú đúng 255 ký tự,Test,Done,High,"Requirement: FR-04
+Scope: Hộp đen
+Preconditions: Fixture lớp WEB-01 và buổi hợp lệ; dùng tài khoản giảng viên được phân công.
+Test data / steps: Điểm danh một sinh viên hợp lệ kèm ghi chú ASCII 255 ký tự.
+Expected result: Lưu thành công, ghi chú hiển thị đủ 255 ký tự.
+Execution result from workbook: Pass ? HTTP 204; ghi chú trong CSDL khớp chuỗi 255 ký tự.
+Technique: Phân tích giá trị biên
+Covers: Ghi chú đúng 255 ký tự
+Written by: Codex · bản thiết kế
+Assignee: Huỳnh Thanh Tân
+Evidence / source: be/tests/Feature/ReportBlackBoxTest.php · C03
+Test form: PHPUnit · API
+Baseline: API + SQLite in-memory
+Jira status Done ngh?a l? n?i dung test case ?? ???c chu?n b?; k?t qu? th?c thi ???c ghi ri?ng.",workbook-48-done

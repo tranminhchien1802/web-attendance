@@ -44,15 +44,19 @@ class PortalController extends Controller
             ->orderBy('lesson_date')->orderBy('shift_start')->orderBy('id')->get();
         $lessonIds = $lessons->pluck('id');
 
+        $markColumns = ['logs.lesson_id', 'users.user_code', 'logs.status', 'logs.note', 'logs.updated_at'];
+        if ($teacher) {
+            array_push($markColumns, 'logs.latitude', 'logs.longitude', 'logs.location_accuracy', 'logs.location_distance', 'logs.location_recorded_at');
+        }
         $marks = DB::table('attendance_logs as logs')->join('users', 'users.id', '=', 'logs.student_id')
             ->whereIn('logs.lesson_id', $lessonIds)
             ->when(!$teacher, fn ($query) => $query->where('logs.student_id', $user->id))
-            ->get(['logs.lesson_id', 'users.user_code', 'logs.status', 'logs.updated_at'])->groupBy('lesson_id');
+            ->get($markColumns)->groupBy('lesson_id');
         $sessions = $teacher ? DB::table('attendance_sessions')->whereIn('lesson_id', $lessonIds)->get()->keyBy('lesson_id') : collect();
         $journals = $teacher ? DB::table('teaching_journals')->whereIn('lesson_id', $lessonIds)->get()->keyBy('lesson_id') : collect();
         $classLessons = $lessons->groupBy('class_id');
 
-        $result = $classes->map(function ($class) use ($rosters, $classLessons, $marks, $sessions, $journals, $teacher) {
+        $result = $classes->map(function ($class) use ($rosters, $classLessons, $marks, $sessions, $journals, $teacher, $user) {
             $roster = $rosters->get($class->id, collect());
             $lessons = $classLessons->get($class->id, collect())->map(function ($lesson) use ($marks, $sessions, $journals, $teacher) {
                 $lessonMarks = $marks->get($lesson->id, collect());
@@ -78,6 +82,16 @@ class PortalController extends Controller
                     'endTime' => $lesson->ends_at ? substr($lesson->ends_at, 0, 5) : null,
                     'type' => $lesson->type,
                     'records' => (object) $records->all(),
+                    'attendanceNotes' => $teacher ? (object) $lessonMarks->pluck('note', 'user_code')->filter(fn ($note) => $note !== null)->all() : (object) [],
+                    ...($teacher ? ['attendanceLocations' => (object) $lessonMarks
+                        ->filter(fn ($mark) => $mark->location_recorded_at !== null)
+                        ->mapWithKeys(fn ($mark) => [$mark->user_code => [
+                            'latitude' => (float) $mark->latitude,
+                            'longitude' => (float) $mark->longitude,
+                            'accuracy' => (float) $mark->location_accuracy,
+                            'distance' => $mark->location_distance === null ? null : (int) $mark->location_distance,
+                            'recordedAt' => Carbon::parse($mark->location_recorded_at)->getTimestampMs(),
+                        ]])->all()] : []),
                     'attendanceUpdatedAt' => !$teacher && $lessonMarks->first()?->updated_at
                         ? Carbon::parse($lessonMarks->first()->updated_at)->getTimestampMs()
                         : null,
@@ -86,6 +100,7 @@ class PortalController extends Controller
                         'expiresAt' => Carbon::parse($session->expires_at)->getTimestampMs(),
                         'createdAt' => Carbon::parse($session->updated_at ?? $session->expires_at)->getTimestampMs(),
                         'closed' => !(bool) $session->is_active,
+                        'hasReference' => $session->reference_latitude !== null && $session->reference_longitude !== null,
                     ] : null,
                     'journal' => $journal ? [
                         'id' => (string) $journal->id,
@@ -93,7 +108,11 @@ class PortalController extends Controller
                         'content' => $journal->teaching_content,
                         'homework' => $journal->homework ?? '',
                         'periods' => (int) $journal->actual_hours,
+                        'theoryPeriods' => $journal->theory_periods === null ? null : (int) $journal->theory_periods,
+                        'practicePeriods' => $journal->practice_periods === null ? null : (int) $journal->practice_periods,
                         'notes' => $journal->student_feedback_notes ?? '',
+                        'headcount' => $journal->headcount === null ? null : (int) $journal->headcount,
+                        'confirmed' => $journal->status === 'submitted',
                     ] : null,
                 ];
             });
@@ -104,6 +123,9 @@ class PortalController extends Controller
                 'name' => $class->name,
                 'room' => $class->room_default,
                 'faculty' => $class->faculty,
+                'lecturer' => $teacher ? $user->name : null,
+                'semester' => $class->semester,
+                'academicYear' => $class->academic_year,
                 'studentCount' => (int) $class->student_count,
                 'roster' => $roster->map(fn ($student) => [
                     'id' => $student->user_code,

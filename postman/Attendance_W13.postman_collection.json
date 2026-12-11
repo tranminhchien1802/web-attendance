@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "Attendance Portal W13",
+    "description": "Use only with a local database seeded by DatabaseSeeder. This collection does not modify classroom records.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "TC-W13-P01 Student login",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account\": \"{{studentAccount}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"student role\", () => pm.expect(body.user.role).to.eql(\"student\"));",
+              "pm.test(\"Bearer access token\", () => pm.expect(body.access_token).to.be.a(\"string\").and.not.empty);",
+              "pm.collectionVariables.set(\"studentToken\", body.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-W13-P02 Incorrect password",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"account\": \"{{studentAccount}}\",\n  \"password\": \"w13-known-invalid-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const body = pm.response.json();",
+              "pm.test(\"application error\", () => pm.expect(body.status).to.eql(\"error\"));",
+              "pm.test(\"no token\", () => pm.expect(body).not.to.have.property(\"access_token\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-W13-P03 Current-user profile",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"own account\", () => pm.expect(body.user.email).to.eql(\"student@hcmute.edu.vn\"));",
+              "pm.test(\"student role\", () => pm.expect(body.user.role).to.eql(\"student\"));",
+              "pm.test(\"no password property\", () => pm.expect(body.user).not.to.have.property(\"password\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-W13-P04 Portal requires authentication",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/portal",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "portal"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "const body = pm.response.json();",
+              "pm.test(\"does not return course data\", () => pm.expect(body).not.to.have.property(\"data\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-W13-P05 Portal isolates records and rosters",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/portal",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "portal"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"seeded class is present\", () => pm.expect(body.data.map((c) => c.code)).to.include(\"WEB-01\"));",
+              "pm.test(\"roster only includes signed-in student\", () => pm.expect(body.data.every((c) => c.roster.length === 1 && c.roster[0].studentId === \"20124001\")).to.be.true);",
+              "pm.test(\"grades and attendance records exclude other students\", () => pm.expect(body.data.every((c) => Object.keys(c.grades).every((id) => id === \"20124001\") && c.lessons.every((l) => Object.keys(l.records).every((id) => id === \"20124001\")))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-W13-P06 Logout",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{studentToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"success\", () => pm.expect(body.status).to.eql(\"success\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-W13-P07 SRS login_id contract",
+      "request": {
+        "method": "POST",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login_id\": \"{{studentAccount}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test(\"access token exists\", () => pm.expect(body.access_token).to.be.a(\"string\").and.not.empty);"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3001/api"
+    },
+    {
+      "key": "studentAccount",
+      "value": "student@hcmute.edu.vn"
+    },
+    {
+      "key": "studentPassword",
+      "value": "123456"
+    },
+    {
+      "key": "studentToken",
+      "value": ""
+    }
+  ]
+}

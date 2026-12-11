@@ -1,0 +1,144 @@
+STT,Mã TC,Tên Test Case,Yêu cầu (REQ),Mô tả,Loại test,Điều kiện tiên quyết,Các bước thực hiện,Kết quả mong đợi,Độ ưu tiên,Tự động hóa,Lý do tự động hóa
+1,TC-AUTH-001,Đăng nhập thành công với tài khoản sinh viên,FR-01,Kiểm tra đăng nhập với email và mật khẩu hợp lệ của sinh viên,Functional,"- Hệ thống đang chạy
+- DB có tài khoản: student@hcmute.edu.vn / 123456","1. Truy cập http://localhost:3000/login
+2. Nhập email: student@hcmute.edu.vn
+3. Nhập password: 123456
+4. Click nút Đăng nhập","- Redirect đến /student/Index
+- Hiển thị dashboard sinh viên
+- Navbar hiển thị menu sinh viên
+- Token được lưu trong localStorage",Cao,CÓ,"Critical path, chạy lại mỗi lần release, test nhiều vai trò"
+2,TC-AUTH-002,Đăng nhập thành công với tài khoản giảng viên,FR-01,Kiểm tra đăng nhập với tài khoản giảng viên,Functional,"- Hệ thống đang chạy
+- DB có tài khoản: teacher@hcmute.edu.vn / 123456","1. Truy cập http://localhost:3000/login
+2. Nhập email: teacher@hcmute.edu.vn
+3. Nhập password: 123456
+4. Click nút Đăng nhập","- Redirect đến /teacher/Index
+- Hiển thị dashboard giảng viên
+- Menu hiển thị: Lịch dạy, Lớp phụ trách, Công cụ",Cao,CÓ,"Critical path, test routing theo vai trò"
+3,TC-AUTH-003,Đăng nhập thành công với tài khoản admin,FR-01,Kiểm tra đăng nhập với tài khoản quản trị viên,Functional,"- Hệ thống đang chạy
+- DB có tài khoản: admin@hcmute.edu.vn / 123456","1. Truy cập http://localhost:3000/login
+2. Nhập email: admin@hcmute.edu.vn
+3. Nhập password: 123456
+4. Click nút Đăng nhập","- Redirect đến /dashboard
+- Hiển thị dashboard admin
+- Menu admin: Quản lý người dùng, lớp học, khoa",Cao,CÓ,"Critical path, test quyền admin"
+4,TC-AUTH-004,Đăng nhập thất bại với email sai,FR-01,Kiểm tra xử lý lỗi khi email không tồn tại,Negative,"- Hệ thống đang chạy","1. Truy cập http://localhost:3000/login
+2. Nhập email: notexist@hcmute.edu.vn
+3. Nhập password: 123456
+4. Click nút Đăng nhập","- Không chuyển trang
+- Hiển thị lỗi: Email/Mã số hoặc mật khẩu không chính xác
+- Form giữ nguyên giá trị email đã nhập",Cao,CÓ,"Test security validation, chạy lại thường xuyên"
+5,TC-AUTH-005,Đăng nhập thất bại với mật khẩu sai,FR-01,Kiểm tra xử lý lỗi khi nhập sai mật khẩu,Negative,"- Hệ thống đang chạy
+- DB có tài khoản: student@hcmute.edu.vn","1. Truy cập http://localhost:3000/login
+2. Nhập email: student@hcmute.edu.vn
+3. Nhập password sai: wrongpassword
+4. Click nút Đăng nhập","- Không chuyển trang
+- Hiển thị lỗi màu đỏ: Email/Mã số hoặc mật khẩu không chính xác
+- Email input giữ nguyên giá trị
+- Password input bị xóa (theo UX security)",Cao,CÓ,"Test security critical, cần verify validation"
+6,TC-AUTH-006,Đăng nhập với tài khoản bị vô hiệu hóa,FR-01,Kiểm tra không cho phép đăng nhập tài khoản is_active = false,Negative,"- DB có tài khoản với is_active = 0","1. Admin vô hiệu hóa tài khoản student@hcmute.edu.vn
+2. Truy cập trang login
+3. Nhập email: student@hcmute.edu.vn
+4. Nhập password: 123456
+5. Click Đăng nhập","- Không chuyển trang
+- Hiển thị lỗi: Tài khoản của bạn đã bị vô hiệu hóa. Vui lòng liên hệ Admin
+- HTTP status 403",Trung bình,KHÔNG,
+7,TC-AUTH-007,Hiển thị/ẩn mật khẩu khi click icon mắt,FR-01,Kiểm tra toggle hiển thị mật khẩu,UI/UX,"- Truy cập trang login","1. Nhập mật khẩu vào ô password
+2. Click icon Eye (mắt)
+3. Kiểm tra input type
+4. Click lại icon EyeOff","- Lúc đầu: input type=password, text bị ẩn
+- Sau click Eye: input type=text, hiển thị text rõ
+- Sau click EyeOff: input type=password, text bị ẩn lại
+- Icon chuyển đổi Eye ↔ EyeOff",Thấp,KHÔNG,
+8,TC-AUTH-008,Điền tự động tài khoản demo sinh viên,FR-01,Kiểm tra nút Demo sinh viên tự động điền form,UI/UX,"- Truy cập trang login","1. Click nút ""Demo sinh viên""
+2. Kiểm tra giá trị trong form","- Email tự động điền: student@hcmute.edu.vn
+- Password tự động điền: 123456
+- Hiển thị notice màu xanh: Đã điền tài khoản demo sinh viên...",Thấp,KHÔNG,
+9,TC-AUTH-009,Đăng xuất thành công,FR-01,Kiểm tra chức năng đăng xuất,Functional,"- Đã đăng nhập với bất kỳ tài khoản nào","1. Click menu user trên navbar
+2. Click nút Đăng xuất
+3. Kiểm tra redirect","- Redirect về trang /login
+- Token bị xóa khỏi localStorage
+- Không thể truy cập trang cần authentication
+- Backend xóa token trong personal_access_tokens table",Cao,KHÔNG,
+10,TC-AUTH-010,Đổi mật khẩu thành công,FR-01,Kiểm tra đổi mật khẩu cá nhân,Functional,"- Đã đăng nhập
+- Có mật khẩu hiện tại: 123456","1. Vào trang Đổi mật khẩu
+2. Nhập mật khẩu hiện tại: 123456
+3. Nhập mật khẩu mới: newpassword123
+4. Nhập xác nhận mật khẩu mới: newpassword123
+5. Click Lưu thay đổi","- Hiển thị thông báo: Đổi mật khẩu thành công
+- Đăng xuất và đăng nhập lại với mật khẩu mới thành công
+- Mật khẩu cũ không còn hoạt động",Trung bình,KHÔNG,
+11,TC-STUDENT-001,Sinh viên xem lịch học tuần,FR-04,Kiểm tra hiển thị thời khóa biểu sinh viên,Functional,"- Đã đăng nhập sinh viên
+- DB có dữ liệu lịch học","1. Click menu Lịch học
+2. Kiểm tra giao diện lịch","- Hiển thị trang /student/schedule
+- Lịch hiển thị theo tuần (Thứ 2 → CN)
+- Các buổi học hiển thị: Tên môn, Thời gian, Phòng, GV
+- Có nút điều hướng: Tuần trước / Tuần sau",Trung bình,KHÔNG,
+12,TC-STUDENT-002,Sinh viên xem lịch sử điểm danh,FR-07,Kiểm tra xem danh sách các buổi học đã/chưa điểm danh,Functional,"- Đã đăng nhập sinh viên
+- DB có dữ liệu điểm danh","1. Click menu Điểm danh
+2. Kiểm tra danh sách","- Hiển thị trang /student/attendance
+- Danh sách buổi học dạng bảng: Môn học, Ngày, Tiết, Trạng thái
+- Trạng thái: Có mặt (xanh) / Vắng (đỏ) / Chưa điểm danh (xám)
+- Có filter: Tất cả / Có mặt / Vắng",Trung bình,KHÔNG,
+13,TC-STUDENT-003,Sinh viên quét QR điểm danh thành công,FR-08,Kiểm tra chức năng quét QR code để điểm danh,Functional,"- Đã đăng nhập sinh viên
+- GV đã mở QR điểm danh cho buổi học
+- Có camera hoặc QR code test","1. Vào trang điểm danh
+2. Click Quét mã QR
+3. Cho phép truy cập camera
+4. Quét QR code hợp lệ","- Camera mở và quét QR
+- Sau khi quét thành công: Hiển thị thông báo Điểm danh thành công
+- Backend ghi log vào attendance_logs
+- Trạng thái buổi học chuyển sang Có mặt",Cao,KHÔNG,
+14,TC-STUDENT-004,Sinh viên xem thông báo chung,FR-12,Kiểm tra xem danh sách thông báo từ nhà trường,Functional,"- Đã đăng nhập sinh viên
+- DB có dữ liệu announcements","1. Vào Dashboard
+2. Xem mục Thông báo","- Hiển thị danh sách thông báo
+- Mỗi thông báo có: Tiêu đề, Nội dung tóm tắt, Ngày đăng
+- Click vào thông báo → Hiển thị chi tiết
+- Thông báo mới nhất hiển thị trên đầu",Thấp,KHÔNG,
+15,TC-TEACHER-001,Giảng viên xem danh sách lớp phụ trách,FR-05,Kiểm tra xem lớp được phân công giảng dạy,Functional,"- Đã đăng nhập giảng viên
+- DB có dữ liệu lớp học","1. Click menu Lớp phụ trách
+2. Kiểm tra danh sách","- Hiển thị trang /teacher/classes
+- Danh sách lớp dạng grid cards
+- Mỗi card: Tên môn, Mã lớp, Khoa, Số SV
+- Có search box và filter Khoa
+- Hiển thị tổng số lớp",Trung bình,KHÔNG,
+16,TC-TEACHER-002,Giảng viên tìm kiếm lớp học,FR-05,Kiểm tra chức năng search và filter lớp,Functional,"- Đã đăng nhập giảng viên
+- Có ít nhất 5 lớp học","1. Vào trang Lớp phụ trách
+2. Nhập từ khóa vào ô search: Toán
+3. Kiểm tra kết quả
+4. Chọn filter Khoa: Công nghệ thông tin","- Kết quả search chỉ hiển thị lớp có tên/mã chứa từ khóa
+- Filter Khoa chỉ hiển thị lớp thuộc khoa đã chọn
+- Số lượng lớp cập nhật đúng
+- Nếu không có kết quả: Hiển thị Empty State",Trung bình,KHÔNG,
+17,TC-TEACHER-003,Giảng viên mở QR điểm danh,FR-09,Kiểm tra tạo và hiển thị QR code cho buổi học,Functional,"- Đã đăng nhập giảng viên
+- Vào chi tiết 1 lớp học
+- Có buổi học sắp diễn ra","1. Click vào buổi học
+2. Click nút Mở điểm danh QR
+3. Kiểm tra hiển thị","- Hiển thị popup QR code lớn ở giữa màn hình
+- QR code chứa: lesson_id, timestamp, signature
+- Có countdown timer (mặc định 10 phút)
+- Nút Đóng QR để kết thúc",Cao,KHÔNG,
+18,TC-TEACHER-004,Giảng viên lưu điểm danh thủ công,FR-06,Kiểm tra chỉnh sửa điểm danh cho từng sinh viên,Functional,"- Đã đăng nhập giảng viên
+- Vào chi tiết lớp học","1. Click tab Điểm danh
+2. Chọn 1 buổi học
+3. Tick checkbox Có mặt cho 1 sinh viên
+4. Untick checkbox cho 1 sinh viên khác
+5. Click Lưu điểm danh","- Danh sách SV hiển thị với checkbox
+- Tick = Có mặt, Untick = Vắng
+- Sau lưu: Hiển thị Lưu thành công
+- Backend cập nhật attendance_logs
+- Reload lại trang: Trạng thái được giữ",Cao,KHÔNG,
+19,TC-ADMIN-001,Admin tạo người dùng mới,FR-14,Kiểm tra thêm tài khoản sinh viên/giảng viên,Functional,"- Đã đăng nhập admin","1. Vào Quản lý người dùng
+2. Click Thêm người dùng
+3. Nhập: Họ tên, Email, Mã số, Vai trò, Khoa
+4. Click Lưu","- Hiển thị form tạo người dùng
+- Sau lưu: Người dùng mới xuất hiện trong danh sách
+- Backend tạo record trong users table
+- Mật khẩu mặc định: 123456",Cao,KHÔNG,
+20,TC-ADMIN-002,Admin tạo lớp học phần và phân công giảng viên,FR-15,Kiểm tra tạo lớp học và gán giảng viên phụ trách,Functional,"- Đã đăng nhập admin
+- DB có môn học và giảng viên","1. Vào Quản lý lớp học
+2. Click Tạo lớp mới
+3. Nhập: Tên lớp, Mã lớp, Môn học, Giảng viên
+4. Click Lưu","- Hiển thị form tạo lớp
+- Sau lưu: Lớp mới xuất hiện trong danh sách
+- Backend tạo record trong classes table
+- Giảng viên được gán nhìn thấy lớp trong Lớp phụ trách",Cao,KHÔNG,

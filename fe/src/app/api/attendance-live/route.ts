@@ -76,7 +76,9 @@ export async function POST(request: Request) {
 
   try {
     const path = manual ? "/portal/lessons/" + input.lessonId + "/attendance" : "/portal/attendance/check-in";
-    const body = manual ? { records: input.records, periods: input.periods } : { token: input.token };
+    const body = manual
+      ? { records: input.records, notes: input.notes, periods: input.periods }
+      : { token: input.token, location: input.location };
     const result = await laravel(path, token, request, body, manual ? "PATCH" : "POST");
     if (result.ok) {
       const teacherId = result.headers.get("x-attendance-teacher");

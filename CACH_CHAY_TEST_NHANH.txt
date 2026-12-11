@@ -1,0 +1,82 @@
+═══════════════════════════════════════════════════════════
+   HƯỚNG DẪN CHẠY TEST TỰ ĐỘNG - 3 BƯỚC ĐỠN GIẢN
+═══════════════════════════════════════════════════════════
+
+📌 BƯỚC 1: CÀI ĐẶT PLAYWRIGHT (Chỉ làm 1 lần)
+─────────────────────────────────────────────────────────
+Mở PowerShell trong thư mục fe/, chạy:
+
+cd fe
+npm install -D @playwright/test
+npx playwright install
+
+⏱️ Mất khoảng 2-3 phút
+
+
+📌 BƯỚC 2: KHỞI ĐỘNG SERVER
+─────────────────────────────────────────────────────────
+Mở 2 terminal:
+
+Terminal 1 (Backend):
+  cd be
+  php artisan serve
+
+Terminal 2 (Frontend):
+  cd fe
+  npm run dev
+
+✅ Đảm bảo:
+  - Backend: http://localhost:8000
+  - Frontend: http://localhost:3000
+
+
+📌 BƯỚC 3: CHẠY TEST
+─────────────────────────────────────────────────────────
+Mở terminal thứ 3, chạy:
+
+cd fe
+npx playwright test
+
+Hoặc xem test chạy trực quan:
+
+npx playwright test --headed
+
+
+📸 XEM KẾT QUẢ
+─────────────────────────────────────────────────────────
+Sau khi test xong:
+
+npx playwright show-report
+
+→ Sẽ mở browser hiển thị report đẹp
+→ Chụp ảnh màn hình này để nộp báo cáo!
+
+
+✅ KẾT QUẢ MONG ĐỢI
+─────────────────────────────────────────────────────────
+Terminal sẽ hiển thị:
+
+  ✓  TC-AUTH-001: Đăng nhập sinh viên... (3s)
+  ✓  TC-AUTH-002: Đăng nhập giảng viên... (2s)
+  ✓  TC-AUTH-003: Đăng nhập admin... (2s)
+  ✓  TC-AUTH-004: Đăng nhập thất bại (email)... (1s)
+  ✓  TC-AUTH-005: Đăng nhập thất bại (password)... (1s)
+
+  5 passed (9s)
+
+
+🐛 LỖI THƯỜNG GẶP
+─────────────────────────────────────────────────────────
+Lỗi: "baseURL not responding"
+→ Giải pháp: Kiểm tra frontend đã chạy chưa
+
+Lỗi: "Test timeout"
+→ Giải pháp: Kiểm tra backend đã chạy chưa
+
+Lỗi: "Executable doesn't exist"
+→ Giải pháp: Chạy lại: npx playwright install
+
+
+═══════════════════════════════════════════════════════════
+   HẾT - Chúc bạn test thành công! 🎉
+═══════════════════════════════════════════════════════════

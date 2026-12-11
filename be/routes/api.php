@@ -48,6 +48,7 @@ Route::middleware(['auth:sanctum', 'role:lecturer'])->prefix('portal')->group(fu
     Route::post('/lessons/{lesson}/qr', [PortalWorkController::class, 'openQr'])->whereNumber('lesson');
     Route::delete('/lessons/{lesson}/qr', [PortalWorkController::class, 'closeQr'])->whereNumber('lesson');
     Route::post('/journals', [PortalWorkController::class, 'saveJournal']);
+    Route::post('/classes/{classCode}/journals/import', [PortalWorkController::class, 'importJournals']);
     Route::patch('/journals/{journal}', [PortalWorkController::class, 'saveJournal'])->whereNumber('journal');
     Route::delete('/journals/{journal}', [PortalWorkController::class, 'deleteJournal'])->whereNumber('journal');
     Route::patch('/classes/{classCode}/grades/{studentCode}', [PortalWorkController::class, 'saveGrade']);

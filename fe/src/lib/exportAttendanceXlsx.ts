@@ -1,7 +1,3 @@
-import type { AttendanceStatus, RosterStudent } from "@/lib/portalData";
-
-type AttendanceExportRow = RosterStudent & { status: AttendanceStatus | undefined };
-
 function xmlEscape(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
@@ -92,8 +88,4 @@ export function exportRowsXlsx(filename: string, title: string, headings: string
   ];
   const url = URL.createObjectURL(makeZip(files)), anchor = document.createElement("a");
   anchor.href = url; anchor.download = filename; document.body.appendChild(anchor); anchor.click(); anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-export function exportAttendanceXlsx(className: string, classCode: string, date: string, students: AttendanceExportRow[]) {
-  const labels: Record<AttendanceStatus, string> = { present: "Có mặt", absent: "Vắng", excused: "Có phép", late: "Đi muộn" };
-  exportRowsXlsx("Diem-danh-" + classCode + "-" + date + ".xlsx", "ĐIỂM DANH · " + className, ["STT", "Mã sinh viên", "Họ và tên", "Email", "Trạng thái"], students.map((student, index) => [index + 1, student.studentId, student.fullName, student.email, student.status ? labels[student.status] : "Chưa điểm danh"]), "PLT SOLUTIONS | Lớp " + classCode + " | Ngày " + date);
 }

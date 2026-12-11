@@ -1,0 +1,49 @@
+name: Week 13 MiniBank Newman
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/w13-newman.yml"
+      - "MiniBank_W13.zip"
+      - "postman/MiniBank_W13.*.postman_collection.json"
+  push:
+    paths:
+      - ".github/workflows/w13-newman.yml"
+      - "MiniBank_W13.zip"
+      - "postman/MiniBank_W13.*.postman_collection.json"
+
+permissions:
+  contents: read
+
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        collection: [A, B, C]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run the MiniBank exercise collection
+        shell: bash
+        run: |
+          unzip -q MiniBank_W13.zip
+          npm ci --prefix MiniBank_W13
+          node MiniBank_W13/server.js > minibank.log 2>&1 &
+          api_pid=$!
+          trap 'kill "$api_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://localhost:3000/api/health
+          MiniBank_W13/node_modules/.bin/newman run "postman/MiniBank_W13.${{ matrix.collection }}.postman_collection.json" \
+            --reporters cli,json --reporter-json-export newman.json
+      - name: Upload run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-${{ matrix.collection }}
+          path: |
+            minibank.log
+            newman.json

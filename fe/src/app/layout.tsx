@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./portal.css";
+import "./class-work.css";
 import type { Metadata } from "next";
 import { PortalProviders } from "@/components/PortalProviders";
 
